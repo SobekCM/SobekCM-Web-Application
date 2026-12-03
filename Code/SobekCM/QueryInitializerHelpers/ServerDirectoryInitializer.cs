@@ -65,6 +65,15 @@ namespace SobekCM.QueryInitializerHelpers
                 tracer.Add_Trace($"SobekCM_Page_Globals.Constructor", "No base directory set, so seting to {baseDir}");
                 Engine_Database.Set_Setting("Application Server Network", baseDir);
             }
+            else if ((!OperatingSystem.IsWindows()) && (Is_Windows_Path(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory)))
+            {
+                // A database copied from a Windows server still names the old Windows folder ( D:\Sites\... or
+                // \\server\share\... ), which can't be opened here: use this site's own folder ( not saved to the
+                // database, so the Windows site keeps working if it shares it ).  Change "Application Server Network"
+                // on the System Settings screen to stop this.
+                tracer.Add_Trace("ServerDirectoryInitializer.Initialize", "Base directory is a Windows path, so using this site's folder");
+                UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory = AppRoot_Gateway.AppRootPath;
+            }
 
             // Ensure the web server IP address is set correctly
             tracer.Add_Trace("ServerDirectoryInitializer.Initialize", "Ensure the server IP is set correctly");
@@ -88,6 +97,16 @@ namespace SobekCM.QueryInitializerHelpers
             }
 
             return QueryInitializerHelperResponse.Successful;
+        }
+
+        /// <summary> Whether a folder is a Windows one ( a drive letter, or a \\server\share network path ) </summary>
+        private static bool Is_Windows_Path(string Folder)
+        {
+            if (String.IsNullOrEmpty(Folder))
+                return false;
+            if (Folder.StartsWith("\\\\"))
+                return true;
+            return (Folder.Length >= 2) && (Char.IsLetter(Folder[0])) && (Folder[1] == ':');
         }
 
         private string get_server_ip()

@@ -215,11 +215,6 @@ namespace SobekCM.Library.ItemViewer.Viewers
         // means there's exactly one place that defines what "opted in" means.
         internal const string TEST_JP2_SERVER_TYPE = "GCS Scratch";
 
-        // Falls back to this only when ImageServerSharedKey.Path (set from appsettings.json
-        // "ImageServer:SharedKeyPath" -- see RequestContextMiddleware) hasn't been configured explicitly --
-        // lets this work out of the box with the conventional path rather than failing outright, while
-        // still being fully overridable via that appsettings.json value.
-        private const string TEST_DEFAULT_IMAGE_SERVER_SHARED_KEY_PATH = @"C:\SobekCM\Keys\image-server-shared-key.txt";
 
         // Shown for all three ways this design can fail once staging is involved: the initial DZI open
         // 404ing (OpenSeadragon's own Errors.OpenFailed, reworded), a tile 404ing mid-session because the
@@ -465,9 +460,9 @@ namespace SobekCM.Library.ItemViewer.Viewers
             if ((BriefItem.Type == "Newspaper") || (BriefItem.Type == "Book"))
                 cacheMinutes = 10;
 
-            string sharedKeyPath = ImageServerSharedKey.Path;
-            if (String.IsNullOrEmpty(sharedKeyPath))
-                sharedKeyPath = TEST_DEFAULT_IMAGE_SERVER_SHARED_KEY_PATH;
+            // "ImageServer:SharedKeyPath" from appsettings.json, else the standard place for this
+            // operating system ( C:\SobekCM\Keys on Windows, /etc/sobekcm/keys on Linux )
+            string sharedKeyPath = ImageServerSharedKey.Resolved_Path;
 
             return JPEG2000_ImageServer_TestClient.BuildRenderScriptUrl(
                 UI_ApplicationCache_Gateway.Settings.Servers.JP2ServerUrl,

@@ -160,9 +160,9 @@ namespace SobekCM.Library.MySobekViewer
                 RequestSpecificValues.Tracer.Add_Trace("Group_Add_Volume_MySobekViewer.Constructor", "Reading CompleteTemplate file");
 
                 // Look in the user-defined templates portion first
-                string user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\user\\standard\\" + template_code + ".xml";
+                string user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/user/standard/" + template_code + ".xml";
                 if (!File.Exists(user_template))
-                    user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\default\\standard\\" + template_code + ".xml";
+                    user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/default/standard/" + template_code + ".xml";
 
                 // Read this template
                 var reader = new Template_XML_Reader();
@@ -379,9 +379,9 @@ namespace SobekCM.Library.MySobekViewer
             }
 
             // Determine the in process directory for this
-            string user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "\\newitem";
+            string user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "/newitem";
             if (RequestSpecificValues.Current_User.ShibbID.Trim().Length > 0)
-                user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + RequestSpecificValues.Current_User.ShibbID + "\\newitem";
+                user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + RequestSpecificValues.Current_User.ShibbID + "/newitem";
 
             // Ensure this directory exists
             if (!Directory.Exists(user_in_process_directory))
@@ -395,11 +395,11 @@ namespace SobekCM.Library.MySobekViewer
             }
 
             // Save to the database
-            Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "\\" + Item_To_Complete.BibID.Substring(2, 2) + "\\" + Item_To_Complete.BibID.Substring(4, 2) + "\\" + Item_To_Complete.BibID.Substring(6, 2) + "\\" + Item_To_Complete.BibID.Substring(8, 2);
+            Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "/" + Item_To_Complete.BibID.Substring(2, 2) + "/" + Item_To_Complete.BibID.Substring(4, 2) + "/" + Item_To_Complete.BibID.Substring(6, 2) + "/" + Item_To_Complete.BibID.Substring(8, 2);
             SobekCM_Item_Database.Save_New_Digital_Resource(Item_To_Complete, false, false, RequestSpecificValues.Current_User.UserName, String.Empty, -1);
 
             // Assign the file root and assoc file path
-            Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "\\" + PathTraversalGuard.SanitizeFileName(Item_To_Complete.VID) + "\\";
+            Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "/" + PathTraversalGuard.SanitizeFileName(Item_To_Complete.VID) + "/";
 
             // Create the static html pages
             string base_url = RequestSpecificValues.Current_Mode.Base_URL;
@@ -434,7 +434,7 @@ namespace SobekCM.Library.MySobekViewer
             // Save the MARC file
             var marcWriter = new MarcXML_File_ReaderWriter();
             string errorMessage;
-            marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "\\marc.xml", Item_To_Complete, options, out errorMessage);
+            marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "/marc.xml", Item_To_Complete, options, out errorMessage);
 
             // Copy all the files over to the server
             string serverNetworkFolder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + Item_To_Complete.Web.AssocFilePath;

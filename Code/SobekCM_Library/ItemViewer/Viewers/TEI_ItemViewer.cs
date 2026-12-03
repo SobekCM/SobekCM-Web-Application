@@ -65,7 +65,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
                     // This may just not have the path on it
                     if ((xslt_file.IndexOf("/") < 0) && (xslt_file.IndexOf("\\") < 0))
                     {
-                        xslt_file = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\xslt", xslt_file);
+                        xslt_file = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/xslt", xslt_file);
                         if (!File.Exists(xslt_file)) return false;
                     }
                     else return false;
@@ -209,7 +209,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
                 // This may just not have the path on it
                 if ((xslt_file.IndexOf("/") < 0) && (xslt_file.IndexOf("\\") < 0))
                 {
-                    xslt_file = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\xslt", xslt_file);
+                    xslt_file = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/xslt", xslt_file);
                 }
             }
 

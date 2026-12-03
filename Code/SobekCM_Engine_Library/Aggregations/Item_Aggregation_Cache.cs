@@ -77,7 +77,7 @@ namespace SobekCM.Engine_Library.Aggregations
             if (!ValidLanguageCode.IsMatch(safeLanguage))
                 safeLanguage = "default";
 
-            return Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + AggregationCode + "\\cache_" + safeLanguage + ".protobuf";
+            return Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + AggregationCode + "/cache_" + safeLanguage + ".protobuf";
         }
 
         /// <summary> Attempts to read a cached <see cref="Item_Aggregation"/> for an aggregation code and language </summary>
@@ -209,14 +209,14 @@ namespace SobekCM.Engine_Library.Aggregations
             if (String.IsNullOrEmpty(AggregationCode) || !ValidAggregationCode.IsMatch(AggregationCode))
                 return;
 
-            string aggregationFolder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + AggregationCode + "\\";
+            string aggregationFolder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + AggregationCode + "/";
 
             try
             {
                 if (!Directory.Exists(aggregationFolder))
                     return;
 
-                foreach (string cacheFile in Directory.GetFiles(aggregationFolder, "cache_*.protobuf"))
+                foreach (string cacheFile in SobekCM_File_Utilities.Find_Files(aggregationFolder, "cache_*.protobuf"))
                 {
                     try
                     {
@@ -283,7 +283,7 @@ namespace SobekCM.Engine_Library.Aggregations
         /// so the one-time cost of every aggregation rebuilding its disk cache on next request is acceptable. </remarks>
         public static void Invalidate_All(Custom_Tracer Tracer)
         {
-            string aggregationsFolder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\";
+            string aggregationsFolder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/";
             lock (invalidationLock)
             {
                 try

@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using SobekCM.Tools;
 
 #endregion
 
@@ -546,12 +547,12 @@ namespace SobekCM.Builder_Library
                 }
 
                 // Look for any .mets.xml file
-                string[] metsFiles = Directory.GetFiles(resourceFolder, "*.mets.xml");
+                string[] metsFiles = SobekCM_File_Utilities.Find_Files(resourceFolder, "*.mets.xml");
                 if (metsFiles.Length > 0)
                     return metsFiles[0];
 
                 // Finally, just use any old mets file
-                string[] metsFiles2 = Directory.GetFiles(resourceFolder, "*.mets*");
+                string[] metsFiles2 = SobekCM_File_Utilities.Find_Files(resourceFolder, "*.mets*");
                 return metsFiles2.Length == 0 ? String.Empty : metsFiles2[0];
             }
             set
@@ -768,7 +769,7 @@ namespace SobekCM.Builder_Library
         private static void Touch_Files_To_Now(string Folder)
         {
             DateTime now = DateTime.Now;
-            foreach (string thisFile in Directory.GetFiles(Folder, "*", SearchOption.AllDirectories))
+            foreach (string thisFile in SobekCM_File_Utilities.Find_Files(Folder, "*", SearchOption.AllDirectories))
             {
                 try
                 {

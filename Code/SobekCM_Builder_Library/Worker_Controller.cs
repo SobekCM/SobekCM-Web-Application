@@ -202,6 +202,19 @@ namespace SobekCM.Builder_Library
                 }
             }
 
+            // Which encoder makes the JPEG2000s: Kakadu beside the Builder ( kakadu/ ), else OpenJPEG when the configuration names
+            // it ( <OpenJpeg_Executable> in sobekcm.config; Kakadu isn't freely available for Linux )
+            string openJpeg = SobekCM.Resource_Object.Utilities.Image_Derivative_Creation_Processor.OpenJpeg_Executable;
+            string kakaduFolder = Path.Combine(AppContext.BaseDirectory, "kakadu");
+            bool kakadu = File.Exists(Path.Combine(kakaduFolder, OperatingSystem.IsWindows() ? "kdu_compress_libtiff.exe" : "kdu_compress_libtiff"))
+                       || File.Exists(Path.Combine(AppContext.BaseDirectory, "Kakadu", OperatingSystem.IsWindows() ? "kdu_compress_libtiff.exe" : "kdu_compress_libtiff"));
+            if (kakadu)
+                write_nonerror("JPEG2000s are made with Kakadu", PreloaderLogger);
+            else if ((!String.IsNullOrEmpty(openJpeg)) && (File.Exists(openJpeg)))
+                write_nonerror("JPEG2000s are made with OpenJPEG ( " + openJpeg + " ): Kakadu isn't installed", PreloaderLogger);
+            else if (!String.IsNullOrEmpty(openJpeg))
+                write_error("OpenJpeg_Executable ( " + openJpeg + " ) isn't there, and Kakadu isn't installed: no JPEG2000s will be made", PreloaderLogger);
+
             // Look for the valid Image magick file information in the registry and configuration
             if ((String.IsNullOrEmpty(MultiInstance_Builder_Settings.ImageMagick_Executable)) || (!File.Exists(MultiInstance_Builder_Settings.ImageMagick_Executable)))
             {

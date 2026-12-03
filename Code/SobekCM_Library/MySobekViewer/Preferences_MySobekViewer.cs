@@ -189,13 +189,13 @@ namespace SobekCM.Library.MySobekViewer
                     if ((user.Default_Metadata_Sets_Count > 0) && (user.Default_Metadata_Sets[0] != project.Trim()))
                     {
                         // Determine the in process directory for this
-                        string user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + user.UserName;
+                        string user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + user.UserName;
                         if (user.ShibbID.Trim().Length > 0)
-                            user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + user.ShibbID;
+                            user_in_process_directory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + user.ShibbID;
                         if (Directory.Exists(user_in_process_directory))
                         {
-                            if (File.Exists(user_in_process_directory + "\\TEMP000001_00001.mets"))
-                                File.Delete(user_in_process_directory + "\\TEMP000001_00001.mets");
+                            if (File.Exists(user_in_process_directory + "/TEMP000001_00001.mets"))
+                                File.Delete(user_in_process_directory + "/TEMP000001_00001.mets");
                         }
                     }
                     user.Set_Current_Default_Metadata(project.Trim());

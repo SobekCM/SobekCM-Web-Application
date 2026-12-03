@@ -250,7 +250,7 @@ namespace SobekCM.Engine_Library.Endpoints
                 {
                     var serverFiles = new List<UploadedFileFolderInfo>();
 
-                    string design_folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + aggregation + "\\uploads";
+                    string design_folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + aggregation + "/uploads";
                     if (Directory.Exists(design_folder))
                     {
                         string foldername = aggrInfo.ShortName;
@@ -943,7 +943,7 @@ namespace SobekCM.Engine_Library.Endpoints
             // Ensure a folder exists for this, otherwise create one
             try
             {
-                string folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + NewAggregation.Code.ToLower();
+                string folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + NewAggregation.Code.ToLower();
                 if (!Directory.Exists(folder))
                 {
                     // Create this directory and all the subdirectories
@@ -1003,11 +1003,11 @@ namespace SobekCM.Engine_Library.Endpoints
                         bool custom_banner_created = false;
 
                         // Create the banner with the name of the collection
-                        if ((Directory.Exists(Engine_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network + "\\default\\banner_images")) && (OperatingSystem.IsWindowsVersionAtLeast(6, 1)))
+                        if ((Directory.Exists(Engine_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network + "/default/banner_images")) && (OperatingSystem.IsWindowsVersionAtLeast(6, 1)))
                         {
                             try
                             {
-                                string[] banners = Directory.GetFiles(Engine_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network + "\\default\\banner_images", "*.jpg");
+                                string[] banners = SobekCM_File_Utilities.Find_Files(Engine_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network + "/default/banner_images", "*.jpg");
                                 if (banners.Length > 0)
                                 {
                                     // Cosmetic banner-image pick, not security-sensitive

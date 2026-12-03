@@ -395,9 +395,9 @@ namespace SobekCM.Engine_Library.Aggregations
                             try
                             {
                                 // Look for the matching file
-                                if (File.Exists(Directory + "\\" + directiveFile))
+                                if (File.Exists(Directory + "/" + directiveFile))
                                 {
-                                    var reader = new StreamReader(Directory + "\\" + directiveFile);
+                                    var reader = new StreamReader(Directory + "/" + directiveFile);
                                     contents = reader.ReadToEnd();
                                     reader.Close();
 

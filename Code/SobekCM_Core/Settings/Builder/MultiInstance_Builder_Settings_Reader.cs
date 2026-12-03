@@ -56,6 +56,12 @@ namespace SobekCM.Builder_Library.Settings
                                 MultiInstance_Builder_Settings.Tesseract_Executable = Resolve_Executable(xmlReader.Value, "tesseract.exe", "tesseract");
                                 break;
 
+                            case "openjpeg_executable":
+                                // OpenJPEG's encoder, for JPEG2000s while Kakadu isn't installed beside the Builder
+                                xmlReader.Read();
+                                SobekCM.Resource_Object.Utilities.Image_Derivative_Creation_Processor.OpenJpeg_Executable = Resolve_Executable(xmlReader.Value, "opj_compress.exe", "opj_compress");
+                                break;
+
                             case "libreoffice_executable":
                                 xmlReader.Read();
                                 MultiInstance_Builder_Settings.LibreOffice_Executable = Resolve_Executable(xmlReader.Value, "soffice.com", "soffice");

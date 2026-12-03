@@ -1,3 +1,5 @@
+using System;
+
 namespace SobekCM.Core.Settings
 {
     /// <summary> Local path to the base64-encoded AES-256 key shared with the separate JPEG2000 image
@@ -9,8 +11,17 @@ namespace SobekCM.Core.Settings
     /// admin-editable instance settings table. </summary>
     public static class ImageServerSharedKey
     {
-        /// <summary> Local path to the shared key file, or NULL/empty if not configured -- callers should
-        /// fall back to their own conventional default in that case </summary>
+        /// <summary> Local path to the shared key file, or NULL/empty if not configured ( see <see cref="Resolved_Path"/> ) </summary>
         public static string Path { get; set; }
+
+        /// <summary> Where the key is looked for when "ImageServer:SharedKeyPath" isn't set: C:\SobekCM\Keys on Windows,
+        /// /etc/sobekcm/keys elsewhere ( Linux ) </summary>
+        public static string Default_Path =>
+            OperatingSystem.IsWindows()
+                ? @"C:\SobekCM\Keys\image-server-shared-key.txt"
+                : "/etc/sobekcm/keys/image-server-shared-key.txt";
+
+        /// <summary> The configured path, else <see cref="Default_Path"/> </summary>
+        public static string Resolved_Path => String.IsNullOrWhiteSpace(Path) ? Default_Path : Path.Trim();
     }
 }

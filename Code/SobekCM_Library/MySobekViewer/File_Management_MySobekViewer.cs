@@ -343,7 +343,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
                 catch (Exception ee)
                 {
-                    var writer = new StreamWriter(digitalResourceDirectory + "\\exception.txt", false);
+                    var writer = new StreamWriter(digitalResourceDirectory + "/exception.txt", false);
                     writer.WriteLine("ERROR CAUGHT WHILE SAVING DIGITAL RESOURCE");
                     writer.WriteLine(DateTime.Now.ToString());
                     writer.WriteLine();
@@ -356,8 +356,8 @@ namespace SobekCM.Library.MySobekViewer
 
 
                 // Assign the file root and assoc file path
-                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "\\" + Item_To_Complete.BibID.Substring(2, 2) + "\\" + Item_To_Complete.BibID.Substring(4, 2) + "\\" + Item_To_Complete.BibID.Substring(6, 2) + "\\" + Item_To_Complete.BibID.Substring(8, 2);
-                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "\\" + Item_To_Complete.VID + "\\";
+                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "/" + Item_To_Complete.BibID.Substring(2, 2) + "/" + Item_To_Complete.BibID.Substring(4, 2) + "/" + Item_To_Complete.BibID.Substring(6, 2) + "/" + Item_To_Complete.BibID.Substring(8, 2);
+                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "/" + Item_To_Complete.VID + "/";
 
                 //// Create the static html pages
                 //string base_url = RequestSpecificValues.Current_Mode.Base_URL;

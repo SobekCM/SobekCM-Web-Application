@@ -1348,7 +1348,7 @@ namespace SobekCM.Core.Aggregations
                 {
                     foreach (KeyValuePair<string, Complete_Item_Aggregation_Home_Page> homePair in Home_Page_File_Dictionary)
                     {
-                        writer.WriteLine("    <hi:body lang=\"" + homePair.Key + "\" isCustom=\"" + homePair.Value.isCustomHome.ToString().ToLower() + "\">" + homePair.Value.Source.Replace("/", "\\") + "</hi:body>");
+                        writer.WriteLine("    <hi:body lang=\"" + homePair.Key + "\" isCustom=\"" + homePair.Value.isCustomHome.ToString().ToLower() + "\">" + homePair.Value.Source + "</hi:body>");
                     }
                 }
                 if (!String.IsNullOrEmpty(BrowseOnHomePage))
@@ -1364,7 +1364,7 @@ namespace SobekCM.Core.Aggregations
                 {
                     foreach (KeyValuePair<string, string> homePair in Banner_Dictionary)
                     {
-                        writer.WriteLine("    <hi:source lang=\"" + homePair.Key + "\">" + homePair.Value.Replace("/", "\\") + "</hi:source>");
+                        writer.WriteLine("    <hi:source lang=\"" + homePair.Key + "\">" + homePair.Value + "</hi:source>");
                     }
                 }
                 if (Front_Banner_Dictionary != null)

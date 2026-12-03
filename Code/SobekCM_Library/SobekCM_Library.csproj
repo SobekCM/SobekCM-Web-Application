@@ -13,11 +13,11 @@
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Abstractions" Version="2.3.11" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" Version="10.0.0" />
-    <PackageReference Include="System.Drawing.Common" Version="9.0.3" Condition="'$(OS)' == 'Windows_NT'" />
-    <!-- No net-native TFM is published for this package; it only draws barcode images via
-         System.Drawing.Imaging (Windows-only already, see System.Drawing.Common above), so the
-         .NET Framework compatibility shim NuGet falls back to here is not a real risk -->
-    <PackageReference Include="Zen.Barcode.Core" Version="2.0.0" NoWarn="NU1701" />
+    <!-- libvips, for making page image JPEGs and thumbnails on upload, on Windows and Linux alike
+         ( System.Drawing only works on Windows ). The native libraries come with the two packages below. -->
+    <PackageReference Include="NetVips" Version="3.2.0" />
+    <PackageReference Include="NetVips.Native.linux-x64" Version="8.18.7" />
+    <PackageReference Include="NetVips.Native.win-x64" Version="8.18.7" />
   </ItemGroup>
 
   <ItemGroup>

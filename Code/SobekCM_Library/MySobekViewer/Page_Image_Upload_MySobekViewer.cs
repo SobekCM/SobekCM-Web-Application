@@ -16,14 +16,12 @@ using SobekCM.Resource_Object.Behaviors;
 using SobekCM.Resource_Object.Divisions;
 using SobekCM.Tools;
 using SobekCM.Library.Localization;
+using SobekCM.Library.Helpers;
 using SobekCM_Resource_Database;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
-using Image = System.Drawing.Image;
 
 #endregion
 
@@ -83,14 +81,14 @@ namespace SobekCM.Library.MySobekViewer
             }
 
             // Determine the in process directory for this
-            digitalResourceDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "\\uploadimages\\" + currentItem.METS_Header.ObjectID;
+            digitalResourceDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "/uploadimages/" + currentItem.METS_Header.ObjectID;
             if (RequestSpecificValues.Current_User.ShibbID.Trim().Length > 0)
-                digitalResourceDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + RequestSpecificValues.Current_User.ShibbID + "\\uploadimages\\" + currentItem.METS_Header.ObjectID;
+                digitalResourceDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + RequestSpecificValues.Current_User.ShibbID + "/uploadimages/" + currentItem.METS_Header.ObjectID;
 
             // Make the folder for the RequestSpecificValues.Current_User in process directory
             if (!Directory.Exists(digitalResourceDirectory))
                 Directory.CreateDirectory(digitalResourceDirectory);
-            else if (OperatingSystem.IsWindowsVersionAtLeast(6, 1))
+            else
             {
                 // Any post-processing to do?
                 string[] files = Directory.GetFiles(digitalResourceDirectory);
@@ -116,31 +114,19 @@ namespace SobekCM.Library.MySobekViewer
                     if ((String.Compare(extension, ".TIF", StringComparison.OrdinalIgnoreCase) == 0) || (String.Compare(extension, ".TIFF", StringComparison.OrdinalIgnoreCase) == 0))
                     {
                         // Is there a JPEG and/or thumbnail?
-                        string jpeg = digitalResourceDirectory + "\\" + name.Replace(extension, "") + ".jpg";
-                        string jpeg_thumbnail = digitalResourceDirectory + "\\" + name.Replace(extension, "") + "thm.jpg";
+                        string jpeg = digitalResourceDirectory + "/" + name.Replace(extension, "") + ".jpg";
+                        string jpeg_thumbnail = digitalResourceDirectory + "/" + name.Replace(extension, "") + "thm.jpg";
 
                         // Is one missing?
                         if ((!File.Exists(jpeg)) || (!File.Exists(jpeg_thumbnail)))
                         {
-                            try
-                            {
-                                var tiffImg = Image.FromFile(thisFile);
-                                var mainImg = ScaleImage(tiffImg, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
-                                mainImg.Save(jpeg, ImageFormat.Jpeg);
-                                var thumbnailImg = ScaleImage(tiffImg, 150, 400);
-                                thumbnailImg.Save(jpeg_thumbnail, ImageFormat.Jpeg);
-                                tiffImg.Dispose();
-                            }
-                            catch
-                            {
-                                // Do nothing
-                            }
+                            // Anything that can't be made here is left for the Builder
+                            Page_Image_Derivatives.Make_Jpeg_And_Thumbnail(thisFile, jpeg, jpeg_thumbnail, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
                         }
                     }
                 }
 
                 // Now, check one more time for JPEGs that do not have thumbnails
-                FileStream reuseStream = null;
                 foreach (string thisFile in files)
                 {
                     string extension = Path.GetExtension(thisFile);
@@ -152,45 +138,40 @@ namespace SobekCM.Library.MySobekViewer
                     if ((String.Compare(extension, ".JPG", StringComparison.OrdinalIgnoreCase) == 0) && (name.IndexOf("THM.JPG", StringComparison.OrdinalIgnoreCase) < 0))
                     {
                         // Is there a JPEG and/or thumbnail?
-                        string jpeg_thumbnail = digitalResourceDirectory + "\\" + name.Replace(extension, "") + "thm.jpg";
+                        string jpeg_thumbnail = digitalResourceDirectory + "/" + name.Replace(extension, "") + "thm.jpg";
 
                         // Is one missing?
                         if (!File.Exists(jpeg_thumbnail))
                         {
                             try
                             {
-                                // Load the JPEG
-                                Image jpegSourceImg = SafeImageFromFile(thisFile, ref reuseStream);
-                                if ((jpegSourceImg.Width > UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Maximum_Width) || (jpegSourceImg.Height > UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Maximum_Height))
+                                // How large is the JPEG?
+                                Image_Size.Read(thisFile, out int jpegWidth, out int jpegHeight);
+                                if ((jpegWidth > UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Maximum_Width) || (jpegHeight > UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Maximum_Height))
                                 {
                                     // Copy the JPEG
-                                    string final_destination = currentItem.Source_Directory + "\\" + UI_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name;
+                                    string final_destination = currentItem.Source_Directory + "/" + UI_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name;
                                     if (Directory.Exists(final_destination))
                                         Directory.CreateDirectory(final_destination);
-                                    string copy_file = final_destination + "\\" + name.Replace(extension, "") + "_ORIG.jpg";
+                                    string copy_file = final_destination + "/" + name.Replace(extension, "") + "_ORIG.jpg";
                                     File.Copy(thisFile, copy_file, true);
 
                                     // Create the TIFF
-                                    string tiff_file = digitalResourceDirectory + "\\" + name.Replace(extension, "") + ".tif";
-                                    jpegSourceImg.Save(tiff_file, ImageFormat.Tiff);
+                                    string tiff_file = digitalResourceDirectory + "/" + name.Replace(extension, "") + ".tif";
+                                    Page_Image_Derivatives.Make_Tiff(thisFile, tiff_file);
 
                                     // Delete the original JPEG file
                                     File.Delete(thisFile);
 
-                                    // Now, create the smaller JPEG and JPEG thumbnail
-                                    string jpeg = digitalResourceDirectory + "\\" + name.Replace(extension, "") + ".jpg";
-                                    var mainImg = ScaleImage(jpegSourceImg, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
-                                    mainImg.Save(jpeg, ImageFormat.Jpeg);
-
-                                    // And save the thumbnasil as well
-                                    var thumbnailImg = ScaleImage(jpegSourceImg, 150, 400);
-                                    thumbnailImg.Save(jpeg_thumbnail, ImageFormat.Jpeg);
+                                    // Now, create the smaller JPEG and JPEG thumbnail ( from the TIFF, since the
+                                    // original JPEG is gone )
+                                    string jpeg = digitalResourceDirectory + "/" + name.Replace(extension, "") + ".jpg";
+                                    Page_Image_Derivatives.Make_Jpeg_And_Thumbnail(tiff_file, jpeg, jpeg_thumbnail, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
                                 }
                                 else
                                 {
                                     // The JPEG is good to show AS IS, so just create the thumbnail
-                                    var thumbnailImg = ScaleImage(jpegSourceImg, 150, 400);
-                                    thumbnailImg.Save(jpeg_thumbnail, ImageFormat.Jpeg);
+                                    Page_Image_Derivatives.Make_Thumbnail(thisFile, jpeg_thumbnail);
                                 }
                             }
                             catch (Exception ee)
@@ -238,8 +219,8 @@ namespace SobekCM.Library.MySobekViewer
                     string filename = PathTraversalGuard.SanitizeFileName(Context.Request.Form["phase"]);
                     try
                     {
-                        if (File.Exists(digitalResourceDirectory + "\\" + filename))
-                            File.Delete(digitalResourceDirectory + "\\" + filename);
+                        if (File.Exists(digitalResourceDirectory + "/" + filename))
+                            File.Delete(digitalResourceDirectory + "/" + filename);
 
                         // Forward
                         UrlWriterHelper.Redirect(RequestSpecificValues.Current_Mode, Context);
@@ -303,27 +284,6 @@ namespace SobekCM.Library.MySobekViewer
             }
         }
 
-        /// <summary> Scales an existing SourceImage to a new max width / max height </summary>
-        /// <param name="SourceImage"> Source image </param>
-        /// <param name="MaxWidth"> Maximum width for the new image </param>
-        /// <param name="MaxHeight"> Maximum height for the new image </param>
-        /// <returns> Newly scaled image, without changing the original source image </returns>
-        public static Image ScaleImage(Image SourceImage, int MaxWidth, int MaxHeight)
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return SourceImage;
-
-            var ratioX = (double)MaxWidth / SourceImage.Width;
-            var ratioY = (double)MaxHeight / SourceImage.Height;
-            var ratio = Math.Min(ratioX, ratioY);
-
-            var newWidth = (int)(SourceImage.Width * ratio);
-            var newHeight = (int)(SourceImage.Height * ratio);
-
-            var newImage = new Bitmap(newWidth, newHeight);
-            Graphics.FromImage(newImage).DrawImage(SourceImage, 0, 0, newWidth, newHeight);
-            return newImage;
-        }
 
         #endregion
 
@@ -473,7 +433,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
                 catch (Exception ee)
                 {
-                    var writer = new StreamWriter(digitalResourceDirectory + "\\exception.txt", false);
+                    var writer = new StreamWriter(digitalResourceDirectory + "/exception.txt", false);
                     writer.WriteLine("ERROR CAUGHT WHILE SAVING DIGITAL RESOURCE");
                     writer.WriteLine(DateTime.Now.ToString());
                     writer.WriteLine();
@@ -486,8 +446,8 @@ namespace SobekCM.Library.MySobekViewer
 
 
                 // Assign the file root and assoc file path
-                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "\\" + Item_To_Complete.BibID.Substring(2, 2) + "\\" + Item_To_Complete.BibID.Substring(4, 2) + "\\" + Item_To_Complete.BibID.Substring(6, 2) + "\\" + Item_To_Complete.BibID.Substring(8, 2);
-                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "\\" + Item_To_Complete.VID + "\\";
+                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "/" + Item_To_Complete.BibID.Substring(2, 2) + "/" + Item_To_Complete.BibID.Substring(4, 2) + "/" + Item_To_Complete.BibID.Substring(6, 2) + "/" + Item_To_Complete.BibID.Substring(8, 2);
+                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "/" + Item_To_Complete.VID + "/";
 
                 // Save the rest of the metadata
                 Item_To_Complete.Save_SobekCM_METS();
@@ -525,9 +485,9 @@ namespace SobekCM.Library.MySobekViewer
                 }
 
                 // This may be called from QC, so check on that as well
-                string userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "\\qcwork\\" + Item_To_Complete.METS_Header.ObjectID;
+                string userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "/qcwork/" + Item_To_Complete.METS_Header.ObjectID;
                 if (RequestSpecificValues.Current_User.ShibbID.Trim().Length > 0)
-                    userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + RequestSpecificValues.Current_User.ShibbID + "\\qcwork\\" + Item_To_Complete.METS_Header.ObjectID;
+                    userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + RequestSpecificValues.Current_User.ShibbID + "/qcwork/" + Item_To_Complete.METS_Header.ObjectID;
 
                 // Make the folder for the RequestSpecificValues.Current_User in process directory
                 if (Directory.Exists(userInProcessDirectory))
@@ -566,31 +526,6 @@ namespace SobekCM.Library.MySobekViewer
 
         #endregion
 
-        #region Method to return an image after closing connectio to the file
-
-        private static Image SafeImageFromFile(string FilePath, ref FileStream ReuseStream)
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return null;
-
-            // http://stackoverflow.com/questions/18250848/how-to-prevent-the-image-fromfile-method-to-lock-the-file
-
-            Bitmap img;
-            ReuseStream = new FileStream(FilePath, FileMode.Open, FileAccess.Read);
-            using (var b = new Bitmap(ReuseStream))
-            {
-                img = new Bitmap(b.Width, b.Height, b.PixelFormat);
-                using (Graphics g = Graphics.FromImage(img))
-                {
-                    g.DrawImage(b, 0, 0, img.Width, img.Height);
-                    g.Flush();
-                }
-            }
-            ReuseStream.Close();
-            return img;
-        }
-
-        #endregion
 
         /// <summary> Navigation type to be displayed (mostly used by the mySobek viewers) </summary>
         /// <value> This returns none since this viewer writes all the necessary navigational elements </value>

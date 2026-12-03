@@ -25,6 +25,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Xml;
+using SobekCM.Tools;
 
 namespace SobekCM.Engine_Library.Configuration
 {
@@ -425,7 +426,7 @@ namespace SobekCM.Engine_Library.Configuration
                 directoryName = dirInfo.Name;
                 string directory2 = dirInfo.Parent.Name;
 
-                ConfigObj.Source.Add_Log("Reading " + directory2 + "\\" + directoryName + "\\" + file);
+                ConfigObj.Source.Add_Log("Reading " + directory2 + "/" + directoryName + "/" + file);
             }
             catch
             {
@@ -3861,7 +3862,7 @@ namespace SobekCM.Engine_Library.Configuration
                 string directoryName = Path.GetFileName(subdir);
                 if ( directoryName.Length == 2 && Char.IsAsciiLetter(directoryName[0]) && Char.IsAsciiLetter(directoryName[1]))
                 {
-                    if (Directory.GetFiles(subdir, "*.config").Length > 0)
+                    if (SobekCM_File_Utilities.Find_Files(subdir, "*.config").Length > 0)
                         return true;
                 }
             }

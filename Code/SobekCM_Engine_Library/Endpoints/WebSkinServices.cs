@@ -189,7 +189,7 @@ namespace SobekCM.Engine_Library.Endpoints
                 {
                     var serverFiles = new List<UploadedFileFolderInfo>();
 
-                    string design_folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + webSkin + "\\uploads";
+                    string design_folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + webSkin + "/uploads";
                     if (Directory.Exists(design_folder))
                     {
                         string foldername = webSkin;

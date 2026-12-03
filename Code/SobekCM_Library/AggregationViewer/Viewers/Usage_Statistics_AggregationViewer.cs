@@ -534,17 +534,17 @@ namespace SobekCM.Library.AggregationViewer.Viewers
         private void add_usage_definitions(TextWriter Output, Custom_Tracer Tracer)
         {
             // See if the FAQ is present for this collection
-            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "\\extra\\stats";
+            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "/extra/stats";
             string usageDefinitions = String.Empty;
             if (Directory.Exists(directory))
             {
-                if (File.Exists(directory + "\\stats_usage_definitions.txt"))
+                if (File.Exists(directory + "/stats_usage_definitions.txt"))
                 {
                     Tracer?.Add_Trace("Usage_Statistics_AggregationViewer.add_usage_definitions", "Loading usage definitions");
 
                     try
                     {
-                        var faqReader = new StreamReader(directory + "\\stats_usage_definitions.txt");
+                        var faqReader = new StreamReader(directory + "/stats_usage_definitions.txt");
                         usageDefinitions = faqReader.ReadToEnd();
                         faqReader.Close();
                     }

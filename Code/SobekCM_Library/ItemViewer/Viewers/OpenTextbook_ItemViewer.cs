@@ -261,7 +261,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
         {
             if ((BriefItem.OpenTextbook_Pages == null) || (BriefItem.OpenTextbook_Pages.Count == 0))
             {
-                filename = "oer\\" + Guid.NewGuid().ToString() + ".html";
+                filename = "oer/" + Guid.NewGuid().ToString() + ".html";
                 return true;
             }
 

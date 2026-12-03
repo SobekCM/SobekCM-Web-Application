@@ -99,6 +99,12 @@ The UI language for a request is chosen in this order (highest first):
 
 ---
 
+## Linux
+
+The `linux` branch runs on Linux as well as Windows ( see `LINUX.md` ). Keep it that way: build paths with `/` ( never `\` or `.Replace("/", "\\")` ), search folders with a pattern through `SobekCM_File_Utilities.Find_Files` ( case-insensitive everywhere ), read an image's size with `Image_Size.Read` and make images with `Page_Image_Derivatives` ( NetVips ), never System.Drawing ( the one exception left is the collection-name banner in `AggregationServices`, guarded to Windows ).
+
+---
+
 ## Migration conventions
 
 - `Session.Add("key", value)` / `Session["key"]` (WebForms) → `Session.SetString` / `SessionObject()` per the table above

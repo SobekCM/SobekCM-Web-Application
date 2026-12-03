@@ -558,13 +558,13 @@ namespace SobekCM.Library.ItemViewer.Viewers
 
                 string resource_directory = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + currentItem.Web.AssocFilePath;
                 string current_mets = resource_directory + currentItem.METS_Header.ObjectID + ".mets.xml";
-                string backup_mets = backupDirectory + "\\" + currentItem.METS_Header.ObjectID + "_" + DateTime.Now.Year.ToString() + DateTime.Now.Month.ToString() + DateTime.Now.Day.ToString() + "_" + DateTime.Now.Hour.ToString() + DateTime.Now.Minute.ToString() + DateTime.Now.Second.ToString() + ".mets.xml.BAK";
-                string metsInProcessFile = userInProcessDirectory + "\\" + currentItem.BibID + "_" + currentItem.VID + ".mets.xml";
+                string backup_mets = backupDirectory + "/" + currentItem.METS_Header.ObjectID + "_" + DateTime.Now.Year.ToString() + DateTime.Now.Month.ToString() + DateTime.Now.Day.ToString() + "_" + DateTime.Now.Hour.ToString() + DateTime.Now.Minute.ToString() + DateTime.Now.Second.ToString() + ".mets.xml.BAK";
+                string metsInProcessFile = userInProcessDirectory + "/" + currentItem.BibID + "_" + currentItem.VID + ".mets.xml";
                 #endregion
 
                 #region Save mets and db
                 //save the item to the temporary location
-                currentItem.Save_METS(userInProcessDirectory + "\\" + currentItem.BibID + "_" + currentItem.VID + ".mets.xml");
+                currentItem.Save_METS(userInProcessDirectory + "/" + currentItem.BibID + "_" + currentItem.VID + ".mets.xml");
                 //move temp mets to prod
                 File.Copy(metsInProcessFile, current_mets, true);
                 //delete in process mets file 

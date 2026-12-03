@@ -30,7 +30,7 @@ namespace SobekCM.Library
 
             try
             {
-                string web_config = Resource_Folder + "\\web.config";
+                string web_config = Resource_Folder + "/web.config";
                 if (File.Exists(web_config))
                     File.Delete(web_config);
                 if ((Dark_Flag) || (IP_Restriction_Membership > 0))

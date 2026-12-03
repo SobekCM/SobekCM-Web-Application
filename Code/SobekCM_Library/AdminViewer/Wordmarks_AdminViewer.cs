@@ -113,11 +113,11 @@ namespace SobekCM.Library.AdminViewer
                                 actionMessage = "Deleted wordmark <i>" + delete_value + "</i>";
 
                                 // Try to delete the file related to this wordmark now
-                                if ((deleteIcon != null) && (File.Exists(wordmarkDirectory + "\\" + deleteIcon.Image_FileName)))
+                                if ((deleteIcon != null) && (File.Exists(wordmarkDirectory + "/" + deleteIcon.Image_FileName)))
                                 {
                                     try
                                     {
-                                        File.Delete(wordmarkDirectory + "\\" + deleteIcon.Image_FileName);
+                                        File.Delete(wordmarkDirectory + "/" + deleteIcon.Image_FileName);
                                     }
                                     catch (Exception)
                                     {
@@ -147,11 +147,11 @@ namespace SobekCM.Library.AdminViewer
                             // This is to delete just a file, which presumably is unused by the system
                             // and does not appear in the database
                             // Try to delete the file related to this wordmark now
-                            if (File.Exists(wordmarkDirectory + "\\" + delete_value))
+                            if (File.Exists(wordmarkDirectory + "/" + delete_value))
                             {
                                 try
                                 {
-                                    File.Delete(wordmarkDirectory + "\\" + delete_value);
+                                    File.Delete(wordmarkDirectory + "/" + delete_value);
                                     actionMessage = "Deleted unused image file <i>" + delete_value + "</i>";
                                 }
                                 catch (Exception)

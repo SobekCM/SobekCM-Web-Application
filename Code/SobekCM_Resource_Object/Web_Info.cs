@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using SobekCM.Tools;
 
 #endregion
 
@@ -192,7 +193,7 @@ namespace SobekCM.Resource_Object
             var thumbnail_files = new SortedList<string, string>();
             try
             {
-                string[] files = System.IO.Directory.GetFiles(Directory, "*thm.jpg");
+                string[] files = SobekCM_File_Utilities.Find_Files(Directory, "*thm.jpg");
                 foreach (string thisFile in files)
                 {
                     var thisFileInfo = new FileInfo(thisFile);
@@ -242,10 +243,12 @@ namespace SobekCM.Resource_Object
 
 
         /// <summary> Gets and sets the associated file path for this item from the SobekCM Web database </summary>
+        /// <remarks> Always kept with '/' between its levels ( the database's older values say AA\00\00\82\75\00001\ ), which
+        /// works as a file path on every operating system and as part of a URL </remarks>
         public string AssocFilePath
         {
             get { return assocFilePath ?? String.Empty; }
-            set { assocFilePath = value; }
+            set { assocFilePath = value?.Replace('\\', '/'); }
         }
 
         ///// <summary> Gets and sets the greenstone code for this item from the SobekCM Web database </summary>
@@ -256,10 +259,12 @@ namespace SobekCM.Resource_Object
         //}
 
         /// <summary> Gets and sets the file root for this item from the SobekCM Web database </summary>
+        /// <remarks> Always kept with '/' between its levels ( the database's older values say AA\00\00\82\75 ), which works
+        /// as a file path on every operating system and as part of a URL </remarks>
         public string File_Root
         {
             get { return fileLocation ?? String.Empty; }
-            set { fileLocation = value; }
+            set { fileLocation = value?.Replace('\\', '/'); }
         }
 
         /// <summary> Gets and sets the group id for this item from the SobekCM Web database </summary>

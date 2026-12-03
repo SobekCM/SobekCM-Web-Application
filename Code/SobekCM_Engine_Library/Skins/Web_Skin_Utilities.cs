@@ -117,7 +117,7 @@ namespace SobekCM.Engine_Library.Skins
                 {
                     if (Tracer != null) Tracer.Add_Trace("Web_Skin_Utilities.Build_Skin_Complete", "Building the dictionary of language-specific headers and footers");
 
-                    string[] possible_header_files = Directory.GetFiles(html_soure_directory, "*.htm*");
+                    string[] possible_header_files = SobekCM_File_Utilities.Find_Files(html_soure_directory, "*.htm*");
                     foreach (string thisHeaderFile in possible_header_files)
                     {
                         // Get the filename
@@ -286,7 +286,7 @@ namespace SobekCM.Engine_Library.Skins
                     string banner_source_directory = Path.Combine(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location, "skins", code);
                     if (Directory.Exists(banner_source_directory))
                     {
-                        string[] possible_banner_files = Directory.GetFiles(banner_source_directory, "banner*.*");
+                        string[] possible_banner_files = SobekCM_File_Utilities.Find_Files(banner_source_directory, "banner*.*");
                         foreach (string thisBannerFile in possible_banner_files)
                         {
                             // Get the filename

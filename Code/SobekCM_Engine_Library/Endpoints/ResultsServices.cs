@@ -158,7 +158,7 @@ namespace SobekCM.Engine_Library.Endpoints
                     }
 
                     Output.WriteLine("\t\t\t<Folder type=\"web\">" + image_url + folder + "/" + itemResult.VID + "</Folder>");
-                    Output.WriteLine("\t\t\t<Folder type=\"network\">" + network + folder.Replace("/", "\\") + "\\" + itemResult.VID + "</Folder>");
+                    Output.WriteLine("\t\t\t<Folder type=\"network\">" + network + folder + "/" + itemResult.VID + "</Folder>");
                     Output.WriteLine("\t\t</Location>");
                     Output.WriteLine("\t</ItemResult>");
                 }

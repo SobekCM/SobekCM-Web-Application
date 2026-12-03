@@ -1720,6 +1720,15 @@ namespace SobekCM.Library.AdminViewer
             if (NewSetting.Value.Length == 0)
                 return;
 
+            // A folder may end with either separator ( only '/' works on Linux ); one ending with neither
+            // gets the separator the rest of the value already uses
+            if (EndsWith == "\\")
+            {
+                if ((NewSetting.Value.EndsWith("\\")) || (NewSetting.Value.EndsWith("/")))
+                    return;
+                EndsWith = (NewSetting.Value.IndexOf('\\') >= 0) ? "\\" : "/";
+            }
+
             if (!NewSetting.Value.EndsWith(EndsWith, StringComparison.OrdinalIgnoreCase))
             {
                 NewSetting.Value = NewSetting.Value + EndsWith;

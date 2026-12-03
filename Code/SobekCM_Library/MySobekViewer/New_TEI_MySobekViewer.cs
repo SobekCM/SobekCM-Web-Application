@@ -28,17 +28,15 @@ using SobekCM.Resource_Object.Metadata_File_ReaderWriters;
 using SobekCM.Resource_Object.Utilities;
 using SobekCM.Tools;
 using SobekCM.Library.Localization;
+using SobekCM.Library.Helpers;
 using SobekCM_Resource_Database;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using Image = System.Drawing.Image;
 
 #endregion
 
@@ -103,9 +101,9 @@ namespace SobekCM.Library.MySobekViewer
 
             // Determine the in process directory for this
             if (RequestSpecificValues.Current_User.ShibbID.Trim().Length > 0)
-                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.ShibbID + "\\tei");
+                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.ShibbID + "/tei");
             else
-                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "\\tei");
+                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "/tei");
 
             // Load the CompleteTemplate
             completeTemplate = Template_MemoryMgmt_Utility.Retrieve_Template("tei", RequestSpecificValues.Tracer);
@@ -117,9 +115,9 @@ namespace SobekCM.Library.MySobekViewer
             {
                 RequestSpecificValues.Tracer.Add_Trace("New_TEI_MySobekViewer.Constructor", "Reading template");
 
-                string user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\templates\\user\\template.xml");
+                string user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/templates/user/template.xml");
                 if (!File.Exists(user_template))
-                    user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\templates\\default\\template.xml");
+                    user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/templates/default/template.xml");
 
 
                 // Read this CompleteTemplate
@@ -164,8 +162,8 @@ namespace SobekCM.Library.MySobekViewer
             if ((currentProcessStep == 1) && (completeTemplate.Permissions_Agreement.Length == 0))
             {
                 // Delete any pre-existing agreement from an earlier aborted submission process
-                if (File.Exists(userInProcessDirectory + "\\agreement.txt"))
-                    File.Delete(userInProcessDirectory + "\\agreement.txt");
+                if (File.Exists(userInProcessDirectory + "/agreement.txt"))
+                    File.Delete(userInProcessDirectory + "/agreement.txt");
 
                 // Skip the permissions step
                 currentProcessStep = 2;
@@ -206,7 +204,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
 
                 // First, look for an existing METS file
-                string[] existing_mets = Directory.GetFiles(userInProcessDirectory, "*.mets*");
+                string[] existing_mets = SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.mets*");
                 if (existing_mets.Length > 0)
                 {
                     RequestSpecificValues.Tracer.Add_Trace("New_TEI_MySobekViewer.Constructor", "Reading existing METS file<br />(" + existing_mets[0] + ")");
@@ -235,7 +233,7 @@ namespace SobekCM.Library.MySobekViewer
             // Find the TEI file
             if (Directory.Exists(userInProcessDirectory))
             {
-                string[] tei_files = Directory.GetFiles(userInProcessDirectory, "*.xml");
+                string[] tei_files = SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.xml");
                 if (tei_files.Length > 1)
                 {
                     // Two XML files, so delete all but the latest
@@ -300,33 +298,14 @@ namespace SobekCM.Library.MySobekViewer
                     if ((thisFileInfo.Extension.ToUpper() == ".TIF") || (thisFileInfo.Extension.ToUpper() == ".TIFF"))
                     {
                         // Is there a JPEG and/or thumbnail?
-                        string jpeg = userInProcessDirectory + "\\" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + ".jpg";
-                        string jpeg_thumbnail = userInProcessDirectory + "\\" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + "thm.jpg";
+                        string jpeg = userInProcessDirectory + "/" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + ".jpg";
+                        string jpeg_thumbnail = userInProcessDirectory + "/" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + "thm.jpg";
 
                         // Is one missing?
-                        if (((!File.Exists(jpeg)) || (!File.Exists(jpeg_thumbnail))) && (OperatingSystem.IsWindowsVersionAtLeast(6, 1)))
+                        if ((!File.Exists(jpeg)) || (!File.Exists(jpeg_thumbnail)))
                         {
-                            using (Image tiffImg = Image.FromFile(thisFile))
-                            {
-                                try
-                                {
-                                    var mainImg = ScaleImage(tiffImg, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
-                                    mainImg.Save(jpeg, ImageFormat.Jpeg);
-                                    mainImg.Dispose();
-                                    var thumbnailImg = ScaleImage(tiffImg, 150, 400);
-                                    thumbnailImg.Save(jpeg_thumbnail, ImageFormat.Jpeg);
-                                    thumbnailImg.Dispose();
-                                }
-                                catch
-                                {
-
-                                }
-                                finally
-                                {
-                                    if (tiffImg != null)
-                                        tiffImg.Dispose();
-                                }
-                            }
+                            // Anything that can't be made here is left for the Builder
+                            Page_Image_Derivatives.Make_Jpeg_And_Thumbnail(thisFile, jpeg, jpeg_thumbnail, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
 
                         }
                     }
@@ -435,8 +414,8 @@ namespace SobekCM.Library.MySobekViewer
                     string filename = PathTraversalGuard.SanitizeFileName(Context.Request.Form["phase"]);
                     try
                     {
-                        if (File.Exists(userInProcessDirectory + "\\" + filename))
-                            File.Delete(userInProcessDirectory + "\\" + filename);
+                        if (File.Exists(userInProcessDirectory + "/" + filename))
+                            File.Delete(userInProcessDirectory + "/" + filename);
 
                         // Forward
                         UrlWriterHelper.Redirect(RequestSpecificValues.Current_Mode, Context);
@@ -452,8 +431,8 @@ namespace SobekCM.Library.MySobekViewer
                 if (action == "clear")
                 {
                     // If there is an old METS file, delete it
-                    if (File.Exists(userInProcessDirectory + "\\TEMP000001_00001.mets"))
-                        File.Delete(userInProcessDirectory + "\\TEMP000001_00001.mets");
+                    if (File.Exists(userInProcessDirectory + "/TEMP000001_00001.mets"))
+                        File.Delete(userInProcessDirectory + "/TEMP000001_00001.mets");
 
                     // Create the new METS file and add to the session
                     new_item(null);
@@ -478,7 +457,7 @@ namespace SobekCM.Library.MySobekViewer
                         Context.SessionObject()["agreement_date"] = agreement_date;
 
                         // Also, save this as a text file
-                        string agreement_file = userInProcessDirectory + "\\agreement.txt";
+                        string agreement_file = userInProcessDirectory + "/agreement.txt";
                         var writer = new StreamWriter(agreement_file, false);
                         writer.WriteLine("Permissions Agreement");
                         writer.WriteLine();
@@ -613,7 +592,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep > 1)
             {
                 // Validate that an agreement.txt file exists, if the CompleteTemplate has permissions
-                if ((completeTemplate.Permissions_Agreement.Length > 0) && (!File.Exists(userInProcessDirectory + "\\agreement.txt")))
+                if ((completeTemplate.Permissions_Agreement.Length > 0) && (!File.Exists(userInProcessDirectory + "/agreement.txt")))
                 {
                     RequestSpecificValues.Current_Mode.My_Sobek_SubMode = "1";
                     UrlWriterHelper.Redirect(RequestSpecificValues.Current_Mode, Context);
@@ -646,7 +625,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep >= 8)
             {
                 // Validate that a METS file exists
-                if (Directory.GetFiles(userInProcessDirectory, "*.mets*").Length == 0)
+                if (SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.mets*").Length == 0)
                 {
                     RequestSpecificValues.Current_Mode.My_Sobek_SubMode = "2";
                     UrlWriterHelper.Redirect(RequestSpecificValues.Current_Mode, Context);
@@ -688,27 +667,6 @@ namespace SobekCM.Library.MySobekViewer
 
         #region Code to re-scale an image
 
-        /// <summary> Scales an existing SourceImage to a new max width / max height </summary>
-        /// <param name="SourceImage"> Source image </param>
-        /// <param name="MaxWidth"> Maximum width for the new image </param>
-        /// <param name="MaxHeight"> Maximum height for the new image </param>
-        /// <returns> Newly scaled image, without changing the original source image </returns>
-        public static Image ScaleImage(Image SourceImage, int MaxWidth, int MaxHeight)
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return SourceImage;
-
-            var ratioX = (double)MaxWidth / SourceImage.Width;
-            var ratioY = (double)MaxHeight / SourceImage.Height;
-            var ratio = Math.Min(ratioX, ratioY);
-
-            var newWidth = (int)(SourceImage.Width * ratio);
-            var newHeight = (int)(SourceImage.Height * ratio);
-
-            var newImage = new Bitmap(newWidth, newHeight);
-            Graphics.FromImage(newImage).DrawImage(SourceImage, 0, 0, newWidth, newHeight);
-            return newImage;
-        }
 
         #endregion
 
@@ -893,7 +851,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
                 catch (Exception ee)
                 {
-                    var writer = new StreamWriter(userInProcessDirectory + "\\exception.txt", false);
+                    var writer = new StreamWriter(userInProcessDirectory + "/exception.txt", false);
                     writer.WriteLine("ERROR CAUGHT WHILE SAVING NEW DIGITAL RESOURCE");
                     writer.WriteLine(DateTime.Now.ToString());
                     writer.WriteLine();
@@ -906,8 +864,8 @@ namespace SobekCM.Library.MySobekViewer
 
 
                 // Assign the file root and assoc file path
-                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "\\" + Item_To_Complete.BibID.Substring(2, 2) + "\\" + Item_To_Complete.BibID.Substring(4, 2) + "\\" + Item_To_Complete.BibID.Substring(6, 2) + "\\" + Item_To_Complete.BibID.Substring(8, 2);
-                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "\\" + Item_To_Complete.VID + "\\";
+                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "/" + Item_To_Complete.BibID.Substring(2, 2) + "/" + Item_To_Complete.BibID.Substring(4, 2) + "/" + Item_To_Complete.BibID.Substring(6, 2) + "/" + Item_To_Complete.BibID.Substring(8, 2);
+                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "/" + Item_To_Complete.VID + "/";
 
                 // Save the item settings
                 SobekCM_Item_Database.Set_Item_Setting_Value(Item_To_Complete.Web.ItemID, "TEI.Source_File", tei_file);
@@ -916,7 +874,7 @@ namespace SobekCM.Library.MySobekViewer
 
                 // Find the actual XSLT file
                 string xslt_directory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins", "tei", "xslt");
-                string[] xslt_files = Directory.GetFiles(xslt_directory, PathTraversalGuard.SanitizeFileName(xslt_file) + ".xsl*");
+                string[] xslt_files = SobekCM_File_Utilities.Find_Files(xslt_directory, PathTraversalGuard.SanitizeFileName(xslt_file) + ".xsl*");
                 SobekCM_Item_Database.Set_Item_Setting_Value(Item_To_Complete.Web.ItemID, "TEI.XSLT", Path.GetFileName(xslt_files[0]));
 
                 // Add the TEI viewer
@@ -971,17 +929,17 @@ namespace SobekCM.Library.MySobekViewer
                 // Save the marc xml file
                 var marcWriter = new MarcXML_File_ReaderWriter();
                 string errorMessage;
-                marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "\\marc.xml", Item_To_Complete, options, out errorMessage);
+                marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "/marc.xml", Item_To_Complete, options, out errorMessage);
 
                 // Delete the TEMP mets file
-                if (File.Exists(userInProcessDirectory + "\\TEMP000001_00001.mets"))
-                    File.Delete(userInProcessDirectory + "\\TEMP000001_00001.mets");
+                if (File.Exists(userInProcessDirectory + "/TEMP000001_00001.mets"))
+                    File.Delete(userInProcessDirectory + "/TEMP000001_00001.mets");
 
                 // Rename the METS file to the XML file                
-                if ((!File.Exists(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml")) &&
-                    (File.Exists(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets")))
+                if ((!File.Exists(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml")) &&
+                    (File.Exists(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets")))
                 {
-                    File.Move(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets", userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml");
+                    File.Move(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets", userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml");
                 }
 
                 string serverNetworkFolder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + Item_To_Complete.Web.AssocFilePath;
@@ -1445,7 +1403,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep == 4)
             {
                 // Get the mapping file
-                string complete_mapping_file = Path.Combine(UI.UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\mapping", mapping_file + ".xml");
+                string complete_mapping_file = Path.Combine(UI.UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/mapping", mapping_file + ".xml");
                 string complete_tei_file = Path.Combine(userInProcessDirectory, tei_file);
                 bool error = false;
 
@@ -1746,7 +1704,7 @@ namespace SobekCM.Library.MySobekViewer
                                 file_counter++;
 
                                 // Add the file name literal
-                                var fileInfo = new FileInfo(userInProcessDirectory + "\\" + thisFile);
+                                var fileInfo = new FileInfo(userInProcessDirectory + "/" + thisFile);
                                 Output.WriteLine("  <tr style=\"min-height:22px\">");
                                 Output.WriteLine("    <td>" + fileInfo.Name + "</td>");
                                 if (fileInfo.Length < 1024)
@@ -1831,7 +1789,7 @@ namespace SobekCM.Library.MySobekViewer
                                 file_counter++;
 
                                 // Add the file name literal
-                                var fileInfo = new FileInfo(userInProcessDirectory + "\\" + thisFile);
+                                var fileInfo = new FileInfo(userInProcessDirectory + "/" + thisFile);
                                 Output.WriteLine("  <tr>");
                                 Output.WriteLine("    <td>" + fileInfo.Name + "</td>");
                                 if (fileInfo.Length < 1024)

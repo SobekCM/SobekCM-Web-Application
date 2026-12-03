@@ -3,6 +3,7 @@
 using SobekCM.Resource_Object.Metadata_File_ReaderWriters;
 using System;
 using System.IO;
+using SobekCM.Tools;
 
 #endregion
 
@@ -122,7 +123,7 @@ namespace SobekCM.Resource_Object
             }
 
             // Get the METS files first which could contain bibliographic data
-            string[] files = Directory.GetFiles(directory, "*.mets");
+            string[] files = SobekCM_File_Utilities.Find_Files(directory, "*.mets");
 
             // Step through each METS file
             foreach (string file in files)
@@ -131,7 +132,7 @@ namespace SobekCM.Resource_Object
             }
 
             // Get the XML files next which could contain bibliographic data
-            files = Directory.GetFiles(directory, "*.xml");
+            files = SobekCM_File_Utilities.Find_Files(directory, "*.xml");
 
             // Step through each file
             foreach (string file in files)
@@ -140,7 +141,7 @@ namespace SobekCM.Resource_Object
             }
 
             // Get the SGML files next which could contain bibliographic data
-            files = Directory.GetFiles(directory, "*.sgm");
+            files = SobekCM_File_Utilities.Find_Files(directory, "*.sgm");
 
             // Step through each SGML file
             foreach (string file in files)

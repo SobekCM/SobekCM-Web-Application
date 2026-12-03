@@ -201,12 +201,12 @@ namespace SobekCM.Library.MySobekViewer
                             Directory.CreateDirectory(delete_folder);
 
                         // Create the bib level folder next
-                        string bib_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + "RECYCLE BIN\\" + RequestSpecificValues.Current_Mode.BibID;
+                        string bib_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + "RECYCLE BIN/" + RequestSpecificValues.Current_Mode.BibID;
                         if (!Directory.Exists(bib_folder))
                             Directory.CreateDirectory(bib_folder);
 
                         // Ensure the VID folder does not exist
-                        string vid_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + "RECYCLE BIN\\" + RequestSpecificValues.Current_Mode.BibID + "\\" + RequestSpecificValues.Current_Mode.VID;
+                        string vid_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + "RECYCLE BIN/" + RequestSpecificValues.Current_Mode.BibID + "/" + RequestSpecificValues.Current_Mode.VID;
                         if (Directory.Exists(vid_folder))
                             Directory.Move(vid_folder, vid_folder + "_OLD");
 
@@ -221,7 +221,7 @@ namespace SobekCM.Library.MySobekViewer
                             foreach (string thisFile in bib_files)
                             {
                                 string fileName = (new FileInfo(thisFile)).Name;
-                                string new_file = bib_folder + "\\" + fileName;
+                                string new_file = bib_folder + "/" + fileName;
                                 File.Move(thisFile, new_file);
                             }
                         }

@@ -30,7 +30,7 @@ namespace SobekCM.Engine_Library.Items.BriefItems.Mappers
             New.Add_Description("Last Modified", Original.METS_Header.Modify_Date.ToShortDateString());
             New.Add_Description("Last Type", Original.METS_Header.RecordStatus);
             New.Add_Description("Last User", Original.METS_Header.Creator_Individual);
-            New.Add_Description("System Folder", Original.Web.AssocFilePath.Replace("/", "\\"));
+            New.Add_Description("System Folder", Original.Web.AssocFilePath);
 
             return true;
         }

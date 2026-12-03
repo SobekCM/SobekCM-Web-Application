@@ -51,9 +51,9 @@ namespace SobekCM.Engine_Library.Items
             Error_Message = String.Empty;
 
             // Determine the in process directory for this
-            string user_bib_vid_process_directory = Path.Combine(Engine_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, User.ShibbID + "\\metadata_updates\\" + Item.BibID + "_" + Item.VID);
+            string user_bib_vid_process_directory = Path.Combine(Engine_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, User.ShibbID + "/metadata_updates/" + Item.BibID + "_" + Item.VID);
             if (User.ShibbID.Trim().Length == 0)
-                user_bib_vid_process_directory = Path.Combine(Engine_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, User.UserName.Replace(".", "").Replace("@", "") + "\\metadata_updates\\" + Item.BibID + "_" + Item.VID);
+                user_bib_vid_process_directory = Path.Combine(Engine_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, User.UserName.Replace(".", "").Replace("@", "") + "/metadata_updates/" + Item.BibID + "_" + Item.VID);
 
             // Ensure the folder exists and is empty to start with
             if (!Directory.Exists(user_bib_vid_process_directory))
@@ -189,7 +189,7 @@ namespace SobekCM.Engine_Library.Items
             // Save the MARC file
             var marcWriter = new MarcXML_File_ReaderWriter();
             string errorMessage;
-            marcWriter.Write_Metadata(Item.Source_Directory + "\\marc.xml", Item, options, out errorMessage);
+            marcWriter.Write_Metadata(Item.Source_Directory + "/marc.xml", Item, options, out errorMessage);
 
             // Determine the server folder
             string serverNetworkFolder = Engine_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + Item.Web.AssocFilePath;
@@ -198,20 +198,20 @@ namespace SobekCM.Engine_Library.Items
             if (!Directory.Exists(serverNetworkFolder))
             {
                 Directory.CreateDirectory(serverNetworkFolder);
-                if (!Directory.Exists(serverNetworkFolder + "\\" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name))
-                    Directory.CreateDirectory(serverNetworkFolder + "\\" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name);
+                if (!Directory.Exists(serverNetworkFolder + "/" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name))
+                    Directory.CreateDirectory(serverNetworkFolder + "/" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name);
             }
             else
             {
-                if (!Directory.Exists(serverNetworkFolder + "\\" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name))
-                    Directory.CreateDirectory(serverNetworkFolder + "\\" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name);
+                if (!Directory.Exists(serverNetworkFolder + "/" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name))
+                    Directory.CreateDirectory(serverNetworkFolder + "/" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name);
 
                 // Rename any existing standard mets to keep a backup
-                if (File.Exists(serverNetworkFolder + "\\" + Item.BibID + "_" + Item.VID + ".mets.xml"))
+                if (File.Exists(serverNetworkFolder + "/" + Item.BibID + "_" + Item.VID + ".mets.xml"))
                 {
-                    var currentMetsFileInfo = new FileInfo(serverNetworkFolder + "\\" + Item.BibID + "_" + Item.VID + ".mets.xml");
+                    var currentMetsFileInfo = new FileInfo(serverNetworkFolder + "/" + Item.BibID + "_" + Item.VID + ".mets.xml");
                     DateTime lastModDate = currentMetsFileInfo.LastWriteTime;
-                    File.Copy(serverNetworkFolder + "\\" + Item.BibID + "_" + Item.VID + ".mets.xml", serverNetworkFolder + "\\" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name + "\\" + Item.BibID + "_" + Item.VID + "_" + lastModDate.Year + "_" + lastModDate.Month + "_" + lastModDate.Day + ".mets.bak", true);
+                    File.Copy(serverNetworkFolder + "/" + Item.BibID + "_" + Item.VID + ".mets.xml", serverNetworkFolder + "/" + Engine_ApplicationCache_Gateway.Settings.Resources.Backup_Files_Folder_Name + "/" + Item.BibID + "_" + Item.VID + "_" + lastModDate.Year + "_" + lastModDate.Month + "_" + lastModDate.Day + ".mets.bak", true);
                 }
             }
 

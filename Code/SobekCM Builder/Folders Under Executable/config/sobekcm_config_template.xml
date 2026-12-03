@@ -36,6 +36,12 @@
     <Imagemagick_Executable></Imagemagick_Executable>
 	<Tesseract_Executable></Tesseract_Executable>
 	<LibreOffice_Executable></LibreOffice_Executable>
+	<!-- Optional.  JPEG2000s are made with Kakadu ( kdu_compress_libtiff in a kakadu folder beside the Builder ); where it
+	     isn't installed ( Kakadu isn't freely available for Linux ), with OpenJPEG's encoder when this names it ( Debian /
+	     Ubuntu: apt install libopenjp2-tools, /usr/bin/opj_compress ): the same layers, resolutions, tiles and order, only
+	     slower.  Without either, no JPEG2000s are made.  On Linux the executables above are named the same way, e.g.
+	     /usr/bin/gs, /usr/bin/magick ( or /usr/bin/convert ), /usr/bin/tesseract, /usr/bin/soffice.
+	<OpenJpeg_Executable>/usr/bin/opj_compress</OpenJpeg_Executable> -->
 	<!-- Hour of the day (0-23) after which the builder stops polling for new work and exits. 0 means
 	     never stop (poll indefinitely until stopped externally). Omit entirely to use the default of
 	     11pm (23) - unlike the executable paths above, this is an xs:int, so it can't be left blank.

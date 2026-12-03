@@ -174,13 +174,13 @@ namespace SobekCM.Library.AdminViewer
                         bool successful_save = SobekCM_Database.Save_Web_Skin(webSkin.Skin_Code, webSkin.Base_Skin_Code, webSkin.Override_Banner, true, webSkin.Banner_Link, webSkin.Notes, webSkin.Suppress_Top_Navigation, RequestSpecificValues.Tracer);
 
                         // Prepare the backup folders
-                        string backup_folder = skinDirectory + "\\backup\\html";
+                        string backup_folder = skinDirectory + "/backup/html";
                         if (!Directory.Exists(backup_folder))
                             Directory.CreateDirectory(backup_folder);
-                        string css_backup_folder = skinDirectory + "\\backup\\css";
+                        string css_backup_folder = skinDirectory + "/backup/css";
                         if (!Directory.Exists(css_backup_folder))
                             Directory.CreateDirectory(css_backup_folder);
-                        string javascript_backup_folder = skinDirectory + "\\backup\\js";
+                        string javascript_backup_folder = skinDirectory + "/backup/js";
                         if (!Directory.Exists(javascript_backup_folder))
                             Directory.CreateDirectory(javascript_backup_folder);
 
@@ -203,8 +203,8 @@ namespace SobekCM.Library.AdminViewer
                                             // Use the last modified date as the name of the backup
                                             DateTime lastModifiedDate = (new FileInfo(new_skin_file)).LastWriteTime;
                                             string backup_name = Path.GetFileName(new_skin_file).Replace(Path.GetExtension(new_skin_file), "") + lastModifiedDate.Year + lastModifiedDate.Month.ToString().PadLeft(2, '0') + lastModifiedDate.Day.ToString().PadLeft(2, '0') + lastModifiedDate.Hour.ToString().PadLeft(2, '0') + lastModifiedDate.Minute.ToString().PadLeft(2, '0') + Path.GetExtension(new_skin_file);
-                                            if (!File.Exists(css_backup_folder + "\\" + backup_name))
-                                                File.Copy(new_skin_file, css_backup_folder + "\\" + backup_name, false);
+                                            if (!File.Exists(css_backup_folder + "/" + backup_name))
+                                                File.Copy(new_skin_file, css_backup_folder + "/" + backup_name, false);
 
                                             var writer = new StreamWriter(new_skin_file, false);
                                             writer.Write(pairs.Value);
@@ -234,8 +234,8 @@ namespace SobekCM.Library.AdminViewer
                                             // Use the last modified date as the name of the backup
                                             DateTime lastModifiedDate = (new FileInfo(new_javascript_file)).LastWriteTime;
                                             string backup_name = Path.GetFileName(new_javascript_file).Replace(Path.GetExtension(new_javascript_file), "") + lastModifiedDate.Year + lastModifiedDate.Month.ToString().PadLeft(2, '0') + lastModifiedDate.Day.ToString().PadLeft(2, '0') + lastModifiedDate.Hour.ToString().PadLeft(2, '0') + lastModifiedDate.Minute.ToString().PadLeft(2, '0') + Path.GetExtension(new_javascript_file);
-                                            if (!File.Exists(new_javascript_file + "\\" + backup_name))
-                                                File.Copy(new_javascript_file, javascript_backup_folder + "\\" + backup_name, false);
+                                            if (!File.Exists(javascript_backup_folder + "/" + backup_name))
+                                                File.Copy(new_javascript_file, javascript_backup_folder + "/" + backup_name, false);
 
                                             var writer = new StreamWriter(new_javascript_file, false);
                                             writer.Write(pairs.Value);
@@ -270,8 +270,8 @@ namespace SobekCM.Library.AdminViewer
                                             // Use the last modified date as the name of the backup
                                             DateTime lastModifiedDate = (new FileInfo(filename)).LastWriteTime;
                                             string backup_name = Path.GetFileName(filename).Replace(Path.GetExtension(filename), "") + lastModifiedDate.Year + lastModifiedDate.Month.ToString().PadLeft(2, '0') + lastModifiedDate.Day.ToString().PadLeft(2, '0') + lastModifiedDate.Hour.ToString().PadLeft(2, '0') + lastModifiedDate.Minute.ToString().PadLeft(2, '0') + Path.GetExtension(filename);
-                                            if (!File.Exists(backup_folder + "\\" + backup_name))
-                                                File.Copy(filename, backup_folder + "\\" + backup_name, false);
+                                            if (!File.Exists(backup_folder + "/" + backup_name))
+                                                File.Copy(filename, backup_folder + "/" + backup_name, false);
 
                                             // Now, delete the file
                                             File.Delete(filename);
@@ -291,8 +291,8 @@ namespace SobekCM.Library.AdminViewer
                                                 // Use the last modified date as the name of the backup
                                                 DateTime lastModifiedDate = (new FileInfo(filename)).LastWriteTime;
                                                 string backup_name = Path.GetFileName(filename).Replace(Path.GetExtension(filename), "") + lastModifiedDate.Year + lastModifiedDate.Month.ToString().PadLeft(2, '0') + lastModifiedDate.Day.ToString().PadLeft(2, '0') + lastModifiedDate.Hour.ToString().PadLeft(2, '0') + lastModifiedDate.Minute.ToString().PadLeft(2, '0') + Path.GetExtension(filename);
-                                                if (!File.Exists(backup_folder + "\\" + backup_name))
-                                                    File.Copy(fullName, backup_folder + "\\" + backup_name, false);
+                                                if (!File.Exists(backup_folder + "/" + backup_name))
+                                                    File.Copy(fullName, backup_folder + "/" + backup_name, false);
 
                                                 var writer = new StreamWriter(fullName, false);
                                                 writer.Write(pairs.Value.Replace("[%", "<%").Replace("%]", "%>"));
@@ -359,10 +359,10 @@ namespace SobekCM.Library.AdminViewer
                                 string language_code = "_" + new_language;
 
                                 var sources = new Complete_Web_Skin_Source_Files();
-                                sources.Header_Source_File = "html\\header" + language_code + ".html";
-                                sources.Footer_Source_File = "html\\footer" + language_code + ".html";
-                                sources.Header_Item_Source_File = "html\\header_item" + language_code + ".html";
-                                sources.Footer_Item_Source_File = "html\\footer_item" + language_code + ".html";
+                                sources.Header_Source_File = "html/header" + language_code + ".html";
+                                sources.Footer_Source_File = "html/footer" + language_code + ".html";
+                                sources.Header_Item_Source_File = "html/header_item" + language_code + ".html";
+                                sources.Footer_Item_Source_File = "html/footer_item" + language_code + ".html";
                                 webSkin.SourceFiles[new_language_enum] = sources;
 
                                 if (!String.IsNullOrEmpty(copy_language))
@@ -624,7 +624,7 @@ namespace SobekCM.Library.AdminViewer
 
                 case 5:
                     Add_Page_Uploads(Output);
-                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg,.ai,.doc,.docx,.eps,.kml,.pdf,.psd,.pub,.txt,.vsd,.vsdx,.xls,.xlsx,.xml,.zip,.eot,.svg,.ttf,.woff,.woff2", skinDirectory + "\\uploads", String.Empty, true, Tracer);
+                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg,.ai,.doc,.docx,.eps,.kml,.pdf,.psd,.pub,.txt,.vsd,.vsdx,.xls,.xlsx,.xml,.zip,.eot,.svg,.ttf,.woff,.woff2", skinDirectory + "/uploads", String.Empty, true, Tracer);
                     Finish_Page_Uploads(Output);
                     break;
 
@@ -826,7 +826,7 @@ namespace SobekCM.Library.AdminViewer
                 css_contents = updatedSourceFiles["CSS"];
             else
             {
-                string file = skinDirectory + "\\" + webSkin.CSS_Style;
+                string file = skinDirectory + "/" + webSkin.CSS_Style;
                 if (File.Exists(file))
                 {
                     var reader = new StreamReader(file);
@@ -940,10 +940,10 @@ namespace SobekCM.Library.AdminViewer
                         language_code = String.Empty;
 
                     var sources = new Complete_Web_Skin_Source_Files{
-                        Header_Source_File = "html\\header" + language_code + ".html",
-                        Footer_Source_File = "html\\footer" + language_code + ".html",
-                        Header_Item_Source_File = "html\\header_item" + language_code + ".html",
-                        Footer_Item_Source_File = "html\\footer_item" + language_code + ".html"
+                        Header_Source_File = "html/header" + language_code + ".html",
+                        Footer_Source_File = "html/footer" + language_code + ".html",
+                        Header_Item_Source_File = "html/header_item" + language_code + ".html",
+                        Footer_Item_Source_File = "html/footer_item" + language_code + ".html"
                     };
                     webSkin.SourceFiles[current_language] = sources;
 
@@ -1163,7 +1163,7 @@ namespace SobekCM.Library.AdminViewer
 
 
                 // Determine the aggregation upload directory
-                string skin_upload_dir = skinDirectory + "\\uploads";
+                string skin_upload_dir = skinDirectory + "/uploads";
                 string skin_upload_url = UI_ApplicationCache_Gateway.Settings.Servers.System_Base_URL + "design/skins/" + webSkin.Skin_Code + "/uploads/";
 
                 // Create the CKEditor5 objects
@@ -1298,7 +1298,7 @@ namespace SobekCM.Library.AdminViewer
             if ((action.Length > 0) && (action.IndexOf("delete_") == 0))
             {
                 string file = PathTraversalGuard.SanitizeFileName(action.Substring(7));
-                string path_file = skinDirectory + "\\uploads\\" + file;
+                string path_file = skinDirectory + "/uploads/" + file;
                 if (File.Exists(path_file))
                     File.Delete(path_file);
             }
@@ -1341,7 +1341,7 @@ namespace SobekCM.Library.AdminViewer
             Output.WriteLine("  </tr>");
             Output.WriteLine("  <tr class=\"sbkSaav_SingleRow\"><td colspan=\"3\">&nbsp;</td></tr>");
 
-            string uploads_dir = skinDirectory + "\\uploads";
+            string uploads_dir = skinDirectory + "/uploads";
             if (Directory.Exists(uploads_dir))
             {
                 string[] upload_files = SobekCM_File_Utilities.GetFiles(uploads_dir, "*.jpg|*.jpeg|*.bmp|*.gif|*.png");
@@ -1637,7 +1637,7 @@ namespace SobekCM.Library.AdminViewer
                 javascript_contents = updatedSourceFiles["Javascript"];
             else
             {
-                string file = skinDirectory + "\\" + webSkin.Javascript_File;
+                string file = skinDirectory + "/" + webSkin.Javascript_File;
                 if (File.Exists(file))
                 {
                     var reader = new StreamReader(file);

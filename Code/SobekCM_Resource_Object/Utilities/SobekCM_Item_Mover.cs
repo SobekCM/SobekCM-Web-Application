@@ -65,7 +65,7 @@ namespace SobekCM.Resource_Object.Utilities
 
             // Get the current folder name and destination name
             string folder_name = (new DirectoryInfo(Source_Folder)).Name;
-            string destination_name = Destination_Parent + "\\" + folder_name;
+            string destination_name = Destination_Parent + "/" + folder_name;
 
             try
             {
@@ -84,7 +84,7 @@ namespace SobekCM.Resource_Object.Utilities
             {
                 var fileInfo = new FileInfo(thisFile);
                 string filename = fileInfo.Name;
-                string destination_file = destination_name + "\\" + filename;
+                string destination_file = destination_name + "/" + filename;
 
                 string extension = fileInfo.Extension.ToUpper();
                 if ((extension.IndexOf(".TIF") < 0) || (Include_TIFFs))

@@ -18,7 +18,6 @@ using SobekCM.Resource_Object;
 using SobekCM.Tools;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Text;
 
@@ -146,7 +145,7 @@ namespace SobekCM.Library.HTML
 
             if (Simple_Web_Content == null)
             {
-                Current_Mode.Error_Message = "Unable to retrieve simple text item '" + Current_Mode.Info_Browse_Mode.Replace("_", "\\") + "'";
+                Current_Mode.Error_Message = "Unable to retrieve simple text item '" + Current_Mode.Info_Browse_Mode.Replace("_", "/") + "'";
                 return false;
             }
 
@@ -637,7 +636,7 @@ namespace SobekCM.Library.HTML
                     // Build the folder which will include the uploads
                     HTML_Based_Content webContent = staticWebContent;
                     string urlSegments = webContent.UrlSegments;
-                    string webcontent_upload_dir = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "webcontent\\" + urlSegments.Replace("/", "\\");
+                    string webcontent_upload_dir = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "webcontent/" + urlSegments;
                     string webcontent_upload_url = UI_ApplicationCache_Gateway.Settings.Servers.System_Base_URL + "design/webcontent/" + urlSegments.Replace("\\", "/") + "/";
 
                     // Create the CKEditor5 object

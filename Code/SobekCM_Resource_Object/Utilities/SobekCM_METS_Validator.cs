@@ -4,10 +4,10 @@ using SobekCM.Resource_Object.Divisions;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using System.Drawing;
 using System.IO;
 using System.Net.Http;
 using System.Text;
+using SobekCM.Tools;
 
 #endregion
 
@@ -62,8 +62,8 @@ namespace SobekCM.Resource_Object.Utilities
         public bool METS_Existence_Check(string dirName)
         {
             validationErrors = new StringBuilder();
-            string[] metsFile = Directory.GetFiles(dirName, "*.mets");
-            string[] metsFile2 = Directory.GetFiles(dirName, "*.mets.xml");
+            string[] metsFile = SobekCM_File_Utilities.Find_Files(dirName, "*.mets");
+            string[] metsFile2 = SobekCM_File_Utilities.Find_Files(dirName, "*.mets.xml");
             if ((metsFile.Length == 0) && (metsFile2.Length == 0))
             {
                 validationErrors.Append("Cannot find valid METS file!" + "\n");
@@ -191,32 +191,6 @@ namespace SobekCM.Resource_Object.Utilities
         }
 
         #region Private Method
-
-        /// <summary>Private method used to check if a icon file is a valid file</summary>
-        /// <param name="iconUrl"></param>
-        /// <returns></returns>
-        private bool IsValidIconImage(string iconUrl)
-        {
-            // Image.FromStream requires Windows 6.1+ (System.Drawing.Common)
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return false;
-
-            // Return true unless you found otherwise
-            try
-            {
-                using (var httpClient = new HttpClient())
-                using (Stream stream = httpClient.GetStreamAsync(iconUrl).GetAwaiter().GetResult())
-                using (Image objImage = Image.FromStream(stream))
-                {
-                    return true;
-                }
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
 
         /// <summary> Check if specified file exists in the search directory</summary>
         /// <param name="dirName">Directory name</param>

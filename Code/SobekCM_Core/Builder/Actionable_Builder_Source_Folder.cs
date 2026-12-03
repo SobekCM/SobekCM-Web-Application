@@ -115,7 +115,7 @@ namespace SobekCM.Builder_Library
         /// <param name="CurrentDir"></param>
         private static void Collect_Terminal_Dirs(List<string> DirCollection, string CurrentDir)
         {
-            if ((Directory.GetDirectories(CurrentDir).Length == 0) || (Directory.GetFiles(CurrentDir, "*.mets").Length > 0) || (Directory.GetFiles(CurrentDir, "*.mets.xml").Length > 0))
+            if ((Directory.GetDirectories(CurrentDir).Length == 0) || (SobekCM_File_Utilities.Find_Files(CurrentDir, "*.mets").Length > 0) || (SobekCM_File_Utilities.Find_Files(CurrentDir, "*.mets.xml").Length > 0))
             {
                 if (Directory.GetFiles(CurrentDir).Length > 0)
                     DirCollection.Add(CurrentDir);

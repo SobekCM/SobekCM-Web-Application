@@ -12,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
+using SobekCM.Tools;
 
 #endregion
 
@@ -200,7 +201,7 @@ namespace SobekCM.Library.Citation.Elements
                 for (int i = 0; i < download_files.Count; i++)
                 {
                     // Get the list of matching files
-                    string[] files = Directory.GetFiles(directory, download_files[i] + ".*");
+                    string[] files = SobekCM_File_Utilities.Find_Files(directory, download_files[i] + ".*");
                     if (files.Length > 0)
                     {
                         // Add this as a new page on the new division

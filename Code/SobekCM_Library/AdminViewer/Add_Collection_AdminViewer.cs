@@ -162,12 +162,12 @@ namespace SobekCM.Library.AdminViewer
             // Determine the in process directory for this
             if ((!String.IsNullOrEmpty(RequestSpecificValues.Current_User.ShibbID)) && (RequestSpecificValues.Current_User.ShibbID.Trim().Length > 0))
             {
-                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.ShibbID + "\\addcoll");
+                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.ShibbID + "/addcoll");
                 userInProcessUrl = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_URL, "mySobek/InProcess", RequestSpecificValues.Current_User.ShibbID, "addcoll").Replace("\\", "/");
             }
             else
             {
-                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "\\addcoll");
+                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "/addcoll");
                 userInProcessUrl = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_URL, "mySobek/InProcess", RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", ""), "addcoll").Replace("\\", "/");
             }
 
@@ -194,9 +194,9 @@ namespace SobekCM.Library.AdminViewer
                         Context.SessionObject()["Add_Coll_Wizard"] = null;
 
                         // Delete all the files
-                        if (Directory.Exists(userInProcessDirectory + "\\images\\banners"))
+                        if (Directory.Exists(userInProcessDirectory + "/images/banners"))
                         {
-                            string[] banner_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "\\images\\banners", "*.jpg|*.bmp|*.gif|*.png");
+                            string[] banner_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "/images/banners", "*.jpg|*.bmp|*.gif|*.png");
                             foreach (string thisFile in banner_files)
                             {
                                 try
@@ -207,7 +207,7 @@ namespace SobekCM.Library.AdminViewer
                                 {
                                 }
                             }
-                            string[] button_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "\\images\\buttons", "*.gif");
+                            string[] button_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "/images/buttons", "*.gif");
                             foreach (string thisFile in button_files)
                             {
                                 try
@@ -358,9 +358,9 @@ namespace SobekCM.Library.AdminViewer
                             Engine_ApplicationCache_Gateway.RefreshCodes();
 
                             // Delete all the files
-                            if (Directory.Exists(userInProcessDirectory + "\\images\\banners"))
+                            if (Directory.Exists(userInProcessDirectory + "/images/banners"))
                             {
-                                string[] banner_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "\\images\\banners", "*.jpg|*.bmp|*.gif|*.png");
+                                string[] banner_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "/images/banners", "*.jpg|*.bmp|*.gif|*.png");
                                 foreach (string thisFile in banner_files)
                                 {
                                     try
@@ -371,7 +371,7 @@ namespace SobekCM.Library.AdminViewer
                                     {
                                     }
                                 }
-                                string[] button_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "\\images\\buttons", "*.gif");
+                                string[] button_files = SobekCM_File_Utilities.GetFiles(userInProcessDirectory + "/images/buttons", "*.gif");
                                 foreach (string thisFile in button_files)
                                 {
                                     try
@@ -583,13 +583,13 @@ namespace SobekCM.Library.AdminViewer
                     string code = newAggr.Code;
                     string new_file = code;
                     int next_decimal = 65;
-                    if (!Directory.Exists(userInProcessDirectory + "\\images\\banners"))
-                        Directory.CreateDirectory(userInProcessDirectory + "\\images\\banners");
-                    while (Directory.GetFiles(userInProcessDirectory + "\\images\\banners\\", new_file + ".*").Length > 0)
+                    if (!Directory.Exists(userInProcessDirectory + "/images/banners"))
+                        Directory.CreateDirectory(userInProcessDirectory + "/images/banners");
+                    while (SobekCM_File_Utilities.Find_Files(userInProcessDirectory + "/images/banners/", new_file + ".*").Length > 0)
                     {
                         new_file = code + "_" + Convert.ToChar(next_decimal++);
                     }
-                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg", userInProcessDirectory + "\\images\\banners", new_file, false, Tracer);
+                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg", userInProcessDirectory + "/images/banners", new_file, false, Tracer);
 
                     Finish_Page_Banner(Output);
 
@@ -599,13 +599,13 @@ namespace SobekCM.Library.AdminViewer
                     string code2 = newAggr.Code;
                     string new_file2 = code2;
                     int next_decimal2 = 65;
-                    if (!Directory.Exists(userInProcessDirectory + "\\images\\buttons"))
-                        Directory.CreateDirectory(userInProcessDirectory + "\\images\\buttons");
-                    while (Directory.GetFiles(userInProcessDirectory + "\\images\\buttons\\", new_file2 + ".*").Length > 0)
+                    if (!Directory.Exists(userInProcessDirectory + "/images/buttons"))
+                        Directory.CreateDirectory(userInProcessDirectory + "/images/buttons");
+                    while (SobekCM_File_Utilities.Find_Files(userInProcessDirectory + "/images/buttons/", new_file2 + ".*").Length > 0)
                     {
                         new_file2 = code2 + "_" + Convert.ToChar(next_decimal2++);
                     }
-                    add_upload_controls(Output, ".gif", userInProcessDirectory + "\\images\\buttons", new_file2 + ".gif", false, Tracer);
+                    add_upload_controls(Output, ".gif", userInProcessDirectory + "/images/buttons", new_file2 + ".gif", false, Tracer);
 
                     Finish_Page_Buttons(Output);
 
@@ -1134,7 +1134,7 @@ namespace SobekCM.Library.AdminViewer
 
         private void Save_Page_Banner_Postback()
         {
-            string banner_folder = userInProcessDirectory + "\\images\\banners";
+            string banner_folder = userInProcessDirectory + "/images/banners";
             if (!Directory.Exists(banner_folder))
                 Directory.CreateDirectory(banner_folder);
             string[] banner_files = SobekCM_File_Utilities.GetFiles(banner_folder, "*.jpg|*.bmp|*.gif|*.png");
@@ -1162,7 +1162,7 @@ namespace SobekCM.Library.AdminViewer
             Output.WriteLine("  <tr class=\"sbkAcw_TextRow\"><td colspan=\"3\"><p>Upload a banner for this new collection.  Banners provide a constant design element present on all the collection pages.  If you do not upload a banner, one will automatically be created for this collection.  You can always replace the banner, or provide language-specific versions, later through the aggregation admin features.</p></td></tr>");
 
             // Get list of existing banners
-            string banner_folder = userInProcessDirectory + "\\images\\banners";
+            string banner_folder = userInProcessDirectory + "/images/banners";
             if (!Directory.Exists(banner_folder))
                 Directory.CreateDirectory(banner_folder);
             string[] banner_files = SobekCM_File_Utilities.GetFiles(banner_folder, "*.jpg|*.bmp|*.gif|*.png");
@@ -1232,10 +1232,10 @@ namespace SobekCM.Library.AdminViewer
 
         private void Save_Page_Buttons_Postback()
         {
-            string button_folder = userInProcessDirectory + "\\images\\buttons";
+            string button_folder = userInProcessDirectory + "/images/buttons";
             if (!Directory.Exists(button_folder))
                 Directory.CreateDirectory(button_folder);
-            string[] button_files = Directory.GetFiles(button_folder, "*.gif");
+            string[] button_files = SobekCM_File_Utilities.Find_Files(button_folder, "*.gif");
             string last_added_button = String.Empty;
             DateTime lastModDate = DateTime.MinValue;
             foreach (string thisButtonFile in button_files)
@@ -1260,10 +1260,10 @@ namespace SobekCM.Library.AdminViewer
             Output.WriteLine("  <tr class=\"sbkAcw_TextRow\"><td colspan=\"3\"><p>Upload a button for this new collection.  Buttons appear on the home page or parent collection's home page once a collection is active and not hidden.  If you do not upload a button, the system default will be used.  You can always replace the button later through the aggregation admin features.</p></td></tr>");
 
             // Get list of existing buttons
-            string button_folder = userInProcessDirectory + "\\images\\buttons";
+            string button_folder = userInProcessDirectory + "/images/buttons";
             if (!Directory.Exists(button_folder))
                 Directory.CreateDirectory(button_folder);
-            string[] button_files = Directory.GetFiles(button_folder, "*.gif");
+            string[] button_files = SobekCM_File_Utilities.Find_Files(button_folder, "*.gif");
             string last_added_button = String.Empty;
             if (Context.Session.GetString(SessionCache_Keys.UploadedFile) != null)
             {
@@ -1298,7 +1298,7 @@ namespace SobekCM.Library.AdminViewer
             }
             else
             {
-                string default_button = UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network + "design\\aggregations\\default_button.gif";
+                string default_button = UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network + "design/aggregations/default_button.gif";
                 if (File.Exists(default_button))
                 {
                     Output.WriteLine("  <tr class=\"sbkAcw_TallRow\">");

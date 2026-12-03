@@ -27,17 +27,15 @@ using SobekCM.Resource_Object.Metadata_File_ReaderWriters;
 using SobekCM.Resource_Object.Utilities;
 using SobekCM.Tools;
 using SobekCM.Library.Localization;
+using SobekCM.Library.Helpers;
 using SobekCM_Resource_Database;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using Image = System.Drawing.Image;
 
 #endregion
 
@@ -88,9 +86,9 @@ namespace SobekCM.Library.MySobekViewer
 
             // Determine the in process directory for this
             if (RequestSpecificValues.Current_User.ShibbID.Trim().Length > 0)
-                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.ShibbID + "\\newgroup");
+                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.ShibbID + "/newgroup");
             else
-                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "\\newgroup");
+                userInProcessDirectory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location, RequestSpecificValues.Current_User.UserName.Replace(".", "").Replace("@", "") + "/newgroup");
 
             // Is this for remixing?
             if (RequestSpecificValues.HasNonEmptyQueryString("remix"))
@@ -110,8 +108,8 @@ namespace SobekCM.Library.MySobekViewer
                     {
                         RequestSpecificValues.Current_User.Current_Template = newvalue;
                         templateCode = RequestSpecificValues.Current_User.Current_Template;
-                        if (File.Exists(userInProcessDirectory + "\\agreement.txt"))
-                            File.Delete(userInProcessDirectory + "\\agreement.txt");
+                        if (File.Exists(userInProcessDirectory + "/agreement.txt"))
+                            File.Delete(userInProcessDirectory + "/agreement.txt");
                     }
                     if ((action1 == "project") && (newvalue != RequestSpecificValues.Current_User.Current_Default_Metadata))
                     {
@@ -133,9 +131,9 @@ namespace SobekCM.Library.MySobekViewer
                 RequestSpecificValues.Tracer.Add_Trace("New_Group_And_Item_MySobekViewer.Constructor", "Reading template");
 
                 // Look in the user-defined templates portion first
-                string user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\user\\" + templateCode + ".xml";
+                string user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/user/" + templateCode + ".xml";
                 if (!File.Exists(user_template))
-                    user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\default\\" + templateCode + ".xml";
+                    user_template = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/default/" + templateCode + ".xml";
 
 
                 // Read this CompleteTemplate
@@ -185,8 +183,8 @@ namespace SobekCM.Library.MySobekViewer
             if ((currentProcessStep == 1) && (completeTemplate.Permissions_Agreement.Length == 0))
             {
                 // Delete any pre-existing agreement from an earlier aborted submission process
-                if (File.Exists(userInProcessDirectory + "\\agreement.txt"))
-                    File.Delete(userInProcessDirectory + "\\agreement.txt");
+                if (File.Exists(userInProcessDirectory + "/agreement.txt"))
+                    File.Delete(userInProcessDirectory + "/agreement.txt");
 
                 // Skip the permissions step
                 currentProcessStep = 2;
@@ -238,7 +236,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
 
                 // First, look for an existing METS file
-                string[] existing_mets = Directory.GetFiles(userInProcessDirectory, "*.mets*");
+                string[] existing_mets = SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.mets*");
                 if (existing_mets.Length > 0)
                 {
                     RequestSpecificValues.Tracer.Add_Trace("New_Group_And_Item_MySobekViewer.Constructor", "Reading existing METS file<br />(" + existing_mets[0] + ")");
@@ -315,7 +313,7 @@ namespace SobekCM.Library.MySobekViewer
                                 string[] extensions = { "*.JPG", "*.JP2", "*.DOCX", "*.DOC", "*.PDF", "*.PPTX", "*.MP4" };
                                 foreach (string extension in extensions)
                                 {
-                                    string[] files = Directory.GetFiles(serverNetworkFolder, extension);
+                                    string[] files = SobekCM_File_Utilities.Find_Files(serverNetworkFolder, extension);
                                     foreach (string file in files)
                                     {
                                         string fileName = Path.GetFileName(file);
@@ -348,7 +346,7 @@ namespace SobekCM.Library.MySobekViewer
             #region Special code to handle any uploaded files
 
             // Any post-processing to do?
-            if ((currentProcessStep == 8) && (Directory.Exists(userInProcessDirectory)) && (OperatingSystem.IsWindowsVersionAtLeast(6, 1)))
+            if ((currentProcessStep == 8) && (Directory.Exists(userInProcessDirectory)))
             {
                 string[] processFiles = Directory.GetFiles(userInProcessDirectory);
                 foreach (string thisFile in processFiles)
@@ -357,33 +355,14 @@ namespace SobekCM.Library.MySobekViewer
                     if ((thisFileInfo.Extension.ToUpper() == ".TIF") || (thisFileInfo.Extension.ToUpper() == ".TIFF"))
                     {
                         // Is there a JPEG and/or thumbnail?
-                        string jpeg = userInProcessDirectory + "\\" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + ".jpg";
-                        string jpeg_thumbnail = userInProcessDirectory + "\\" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + "thm.jpg";
+                        string jpeg = userInProcessDirectory + "/" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + ".jpg";
+                        string jpeg_thumbnail = userInProcessDirectory + "/" + thisFileInfo.Name.Replace(thisFileInfo.Extension, "") + "thm.jpg";
 
                         // Is one missing?
                         if ((!File.Exists(jpeg)) || (!File.Exists(jpeg_thumbnail)))
                         {
-                            using (Image tiffImg = Image.FromFile(thisFile))
-                            {
-                                try
-                                {
-                                    var mainImg = ScaleImage(tiffImg, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
-                                    mainImg.Save(jpeg, ImageFormat.Jpeg);
-                                    mainImg.Dispose();
-                                    var thumbnailImg = ScaleImage(tiffImg, 150, 400);
-                                    thumbnailImg.Save(jpeg_thumbnail, ImageFormat.Jpeg);
-                                    thumbnailImg.Dispose();
-                                }
-                                catch
-                                {
-
-                                }
-                                finally
-                                {
-                                    if (tiffImg != null)
-                                        tiffImg.Dispose();
-                                }
-                            }
+                            // Anything that can't be made here is left for the Builder
+                            Page_Image_Derivatives.Make_Jpeg_And_Thumbnail(thisFile, jpeg, jpeg_thumbnail, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Width, UI_ApplicationCache_Gateway.Settings.Resources.JPEG_Height);
 
                         }
                     }
@@ -475,8 +454,8 @@ namespace SobekCM.Library.MySobekViewer
                     string filename = PathTraversalGuard.SanitizeFileName(Context.Request.Form["phase"]);
                     try
                     {
-                        if (File.Exists(userInProcessDirectory + "\\" + filename))
-                            File.Delete(userInProcessDirectory + "\\" + filename);
+                        if (File.Exists(userInProcessDirectory + "/" + filename))
+                            File.Delete(userInProcessDirectory + "/" + filename);
 
                         // Forward
                         Redirect();
@@ -492,8 +471,8 @@ namespace SobekCM.Library.MySobekViewer
                 if (action == "clear")
                 {
                     // If there is an old METS file, delete it
-                    if (File.Exists(userInProcessDirectory + "\\TEMP000001_00001.mets"))
-                        File.Delete(userInProcessDirectory + "\\TEMP000001_00001.mets");
+                    if (File.Exists(userInProcessDirectory + "/TEMP000001_00001.mets"))
+                        File.Delete(userInProcessDirectory + "/TEMP000001_00001.mets");
 
                     // Create the new METS file and add to the session
                     new_item(null);
@@ -518,7 +497,7 @@ namespace SobekCM.Library.MySobekViewer
                         Context.SessionObject()["agreement_date"] = agreement_date;
 
                         // Also, save this as a text file
-                        string agreement_file = userInProcessDirectory + "\\agreement.txt";
+                        string agreement_file = userInProcessDirectory + "/agreement.txt";
 
                         // The in-process directory is normally created on first touch (when no Item
                         // exists yet in session -- see constructor), but a session can outlive the
@@ -640,7 +619,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep > 1)
             {
                 // Validate that an agreement.txt file exists, if the CompleteTemplate has permissions
-                if ((completeTemplate.Permissions_Agreement.Length > 0) && (!File.Exists(userInProcessDirectory + "\\agreement.txt")))
+                if ((completeTemplate.Permissions_Agreement.Length > 0) && (!File.Exists(userInProcessDirectory + "/agreement.txt")))
                 {
                     RequestSpecificValues.Current_Mode.My_Sobek_SubMode = "1" + submodeOption;
                     Redirect();
@@ -656,7 +635,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep >= 8)
             {
                 // Validate that a METS file exists
-                if (Directory.GetFiles(userInProcessDirectory, "*.mets*").Length == 0)
+                if (SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.mets*").Length == 0)
                 {
                     RequestSpecificValues.Current_Mode.My_Sobek_SubMode = "2" + submodeOption;
                     Redirect();
@@ -755,27 +734,6 @@ namespace SobekCM.Library.MySobekViewer
 
         #region Code to re-scale an image
 
-        /// <summary> Scales an existing SourceImage to a new max width / max height </summary>
-        /// <param name="SourceImage"> Source image </param>
-        /// <param name="MaxWidth"> Maximum width for the new image </param>
-        /// <param name="MaxHeight"> Maximum height for the new image </param>
-        /// <returns> Newly scaled image, without changing the original source image </returns>
-        public static Image ScaleImage(Image SourceImage, int MaxWidth, int MaxHeight)
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return SourceImage;
-
-            var ratioX = (double)MaxWidth / SourceImage.Width;
-            var ratioY = (double)MaxHeight / SourceImage.Height;
-            var ratio = Math.Min(ratioX, ratioY);
-
-            var newWidth = (int)(SourceImage.Width * ratio);
-            var newHeight = (int)(SourceImage.Height * ratio);
-
-            var newImage = new Bitmap(newWidth, newHeight);
-            Graphics.FromImage(newImage).DrawImage(SourceImage, 0, 0, newWidth, newHeight);
-            return newImage;
-        }
 
         #endregion
 
@@ -972,7 +930,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
                 catch (Exception ee)
                 {
-                    var writer = new StreamWriter(userInProcessDirectory + "\\exception.txt", false);
+                    var writer = new StreamWriter(userInProcessDirectory + "/exception.txt", false);
                     writer.WriteLine("ERROR CAUGHT WHILE SAVING NEW DIGITAL RESOURCE");
                     writer.WriteLine(DateTime.Now.ToString());
                     writer.WriteLine();
@@ -994,7 +952,7 @@ namespace SobekCM.Library.MySobekViewer
                         }
                         catch (Exception ee)
                         {
-                            var writer = new StreamWriter(userInProcessDirectory + "\\exception.txt", false);
+                            var writer = new StreamWriter(userInProcessDirectory + "/exception.txt", false);
                             writer.WriteLine("ERROR CAUGHT WHILE SAVING NEW DIGITAL RESOURCE");
                             writer.WriteLine(DateTime.Now.ToString());
                             writer.WriteLine();
@@ -1007,8 +965,8 @@ namespace SobekCM.Library.MySobekViewer
                 }
 
                 // Assign the file root and assoc file path
-                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "\\" + Item_To_Complete.BibID.Substring(2, 2) + "\\" + Item_To_Complete.BibID.Substring(4, 2) + "\\" + Item_To_Complete.BibID.Substring(6, 2) + "\\" + Item_To_Complete.BibID.Substring(8, 2);
-                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "\\" + Item_To_Complete.VID + "\\";
+                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "/" + Item_To_Complete.BibID.Substring(2, 2) + "/" + Item_To_Complete.BibID.Substring(4, 2) + "/" + Item_To_Complete.BibID.Substring(6, 2) + "/" + Item_To_Complete.BibID.Substring(8, 2);
+                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "/" + Item_To_Complete.VID + "/";
 
                 try
                 {
@@ -1022,7 +980,7 @@ namespace SobekCM.Library.MySobekViewer
                 {
                     // It will still attemp to load in the indexes in the builder
 
-                    var writer = new StreamWriter(userInProcessDirectory + "\\exception.txt", false);
+                    var writer = new StreamWriter(userInProcessDirectory + "/exception.txt", false);
                     writer.WriteLine("ERROR CAUGHT WHILE SAVING NEW DIGITAL RESOURCE TO SOLR INDEXES");
                     writer.WriteLine(DateTime.Now.ToString());
                     writer.WriteLine();
@@ -1080,17 +1038,17 @@ namespace SobekCM.Library.MySobekViewer
                 // Save the marc xml file
                 var marcWriter = new MarcXML_File_ReaderWriter();
                 string errorMessage;
-                marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "\\marc.xml", Item_To_Complete, options, out errorMessage);
+                marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "/marc.xml", Item_To_Complete, options, out errorMessage);
 
                 // Delete the TEMP mets file
-                if (File.Exists(userInProcessDirectory + "\\TEMP000001_00001.mets"))
-                    File.Delete(userInProcessDirectory + "\\TEMP000001_00001.mets");
+                if (File.Exists(userInProcessDirectory + "/TEMP000001_00001.mets"))
+                    File.Delete(userInProcessDirectory + "/TEMP000001_00001.mets");
 
                 // Rename the METS file to the XML file                
-                if ((!File.Exists(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml")) &&
-                    (File.Exists(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets")))
+                if ((!File.Exists(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml")) &&
+                    (File.Exists(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets")))
                 {
-                    File.Move(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets", userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml");
+                    File.Move(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets", userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml");
                 }
 
                 string serverNetworkFolder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + Item_To_Complete.Web.AssocFilePath;
@@ -1190,7 +1148,7 @@ namespace SobekCM.Library.MySobekViewer
                 try
                 {
                     // Calculate the unique archive directory for this item
-                    string archiveDirectory = UI_ApplicationCache_Gateway.Settings.Archive.Archive_DropBox + "\\" + item.BibID + "_" + item.VID + "_" + DateTime.Now.Year + DateTime.Now.Month.ToString().PadLeft(2, '0') + DateTime.Now.Day.ToString().PadLeft(2, '0');
+                    string archiveDirectory = UI_ApplicationCache_Gateway.Settings.Archive.Archive_DropBox + "/" + item.BibID + "_" + item.VID + "_" + DateTime.Now.Year + DateTime.Now.Month.ToString().PadLeft(2, '0') + DateTime.Now.Day.ToString().PadLeft(2, '0');
                     if (Directory.Exists(archiveDirectory))
                     {
                         char append = 'A';
@@ -1211,7 +1169,7 @@ namespace SobekCM.Library.MySobekViewer
                         string filename = Path.GetFileName(thisFile);
                         if (String.Compare(filename, "thumbs.db", StringComparison.OrdinalIgnoreCase) != 0)
                         {
-                            string newFile = archiveDirectory + "\\" + filename;
+                            string newFile = archiveDirectory + "/" + filename;
                             //  OnProcess("\t\tCopying file ( " + thisFile + " -->" + newFile + ")", "Copy To Archive", ResourcePackage.BibID + ":" + ResourcePackage.VID, String.Empty, -1);
 
                             File.Copy(thisFile, newFile, true);
@@ -1684,7 +1642,7 @@ namespace SobekCM.Library.MySobekViewer
                             file_counter++;
 
                             // Add the file name literal
-                            var fileInfo = new FileInfo(userInProcessDirectory + "\\" + thisFile);
+                            var fileInfo = new FileInfo(userInProcessDirectory + "/" + thisFile);
                             Output.WriteLine("  <tr style=\"min-height:22px\">");
                             Output.WriteLine("    <td>" + fileInfo.Name + "</td>");
                             if (fileInfo.Length < 1024)
@@ -1769,7 +1727,7 @@ namespace SobekCM.Library.MySobekViewer
                             file_counter++;
 
                             // Add the file name literal
-                            var fileInfo = new FileInfo(userInProcessDirectory + "\\" + thisFile);
+                            var fileInfo = new FileInfo(userInProcessDirectory + "/" + thisFile);
                             Output.WriteLine("  <tr>");
                             Output.WriteLine("    <td>" + fileInfo.Name + "</td>");
                             if (fileInfo.Length < 1024)
@@ -2006,7 +1964,7 @@ namespace SobekCM.Library.MySobekViewer
             {
                 if (project_code.Length > 0)
                 {
-                    string project_name = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "projects\\" + project_code + ".pmets";
+                    string project_name = UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "projects/" + project_code + ".pmets";
 
                     Tracer?.Add_Trace("New_Group_And_Item_MySobekViewer.new_item()", "Loading project<br />(" + project_name + ")");
 

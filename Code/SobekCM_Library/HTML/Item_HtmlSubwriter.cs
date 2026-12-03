@@ -103,14 +103,14 @@ namespace SobekCM.Library.HTML
 
                 if (ee_message.IndexOf("404") == 0)
                 {
-                    string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent";
+                    string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent";
 
                     // Set the source location
                     RequestSpecificValues.Current_Mode.Mode = Display_Mode_Enum.Simple_HTML_CMS;
                     RequestSpecificValues.Current_Mode.Missing = true;
                     RequestSpecificValues.Current_Mode.Info_Browse_Mode = RequestSpecificValues.Current_Mode.BibID;
                     RequestSpecificValues.Current_Mode.WebContent_Type = WebContent_Type_Enum.Display;
-                    RequestSpecificValues.Current_Mode.Page_By_FileName = base_source + "\\missing.html";
+                    RequestSpecificValues.Current_Mode.Page_By_FileName = base_source + "/missing.html";
                     RequestSpecificValues.Current_Mode.WebContentID = -1;
                     return;
                 }
@@ -135,14 +135,14 @@ namespace SobekCM.Library.HTML
             // Finally, if no error but it is NULL, return
             if (currentItem == null)
             {
-                string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent";
+                string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent";
 
                 // Set the source location
                 RequestSpecificValues.Current_Mode.Mode = Display_Mode_Enum.Simple_HTML_CMS;
                 RequestSpecificValues.Current_Mode.Missing = true;
                 RequestSpecificValues.Current_Mode.Info_Browse_Mode = RequestSpecificValues.Current_Mode.BibID;
                 RequestSpecificValues.Current_Mode.WebContent_Type = WebContent_Type_Enum.Display;
-                RequestSpecificValues.Current_Mode.Page_By_FileName = base_source + "\\missing.html";
+                RequestSpecificValues.Current_Mode.Page_By_FileName = base_source + "/missing.html";
                 RequestSpecificValues.Current_Mode.WebContentID = -1;
                 return;
             }

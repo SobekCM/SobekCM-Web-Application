@@ -50,7 +50,7 @@ namespace SobekCM.Library.Citation.Template
             writer.WriteLine("");
             writer.WriteLine("				<element type=\"Language\" repeatable=\"true\">");
             writer.WriteLine("					<element_data>");
-            writer.WriteLine("						<source_xml>\\Data\\language3way.xml</source_xml>");
+            writer.WriteLine("						<source_xml>/Data/language3way.xml</source_xml>");
             writer.WriteLine("					</element_data>");
             writer.WriteLine("				</element>");
             writer.WriteLine("				<element type=\"Type\" mandatory=\"true\" />");

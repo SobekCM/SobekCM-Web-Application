@@ -88,12 +88,12 @@ namespace SobekCM.Library.AdminViewer
                     moduleSetId = Int32.Parse(form["admin_builder_folder_modulesetid"]);
 
                     // The folders should always end with a slash
-                    if ((!String.IsNullOrWhiteSpace(failuresFolder)) && (failuresFolder.Length > 2) && (failuresFolder[failuresFolder.Length - 1] != '\\'))
-                        failuresFolder = failuresFolder + "\\";
-                    if ((!String.IsNullOrWhiteSpace(inboundFolder)) && (inboundFolder.Length > 2) && (inboundFolder[inboundFolder.Length - 1] != '\\'))
-                        inboundFolder = inboundFolder + "\\";
-                    if ((!String.IsNullOrWhiteSpace(processingFolder)) && (processingFolder.Length > 2) && (processingFolder[processingFolder.Length - 1] != '\\'))
-                        processingFolder = processingFolder + "\\";
+                    if ((!String.IsNullOrWhiteSpace(failuresFolder)) && (failuresFolder.Length > 2) && (failuresFolder[failuresFolder.Length - 1] != '\\') && (failuresFolder[failuresFolder.Length - 1] != '/'))
+                        failuresFolder = failuresFolder + "/";
+                    if ((!String.IsNullOrWhiteSpace(inboundFolder)) && (inboundFolder.Length > 2) && (inboundFolder[inboundFolder.Length - 1] != '\\') && (inboundFolder[inboundFolder.Length - 1] != '/'))
+                        inboundFolder = inboundFolder + "/";
+                    if ((!String.IsNullOrWhiteSpace(processingFolder)) && (processingFolder.Length > 2) && (processingFolder[processingFolder.Length - 1] != '\\') && (processingFolder[processingFolder.Length - 1] != '/'))
+                        processingFolder = processingFolder + "/";
 
                     // Switch, depending on the request
                     if (!String.IsNullOrEmpty(action_value))

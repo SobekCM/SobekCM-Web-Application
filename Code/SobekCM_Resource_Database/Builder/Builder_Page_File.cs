@@ -2,7 +2,6 @@
 
 using SobekCM.Resource_Object.Divisions;
 using System;
-using System.Drawing;
 using System.IO;
 
 #endregion
@@ -21,7 +20,6 @@ namespace SobekCM_Resource_Database.Builder
         private bool present;
         private string relative_directory;
         private Builder_SplitFileName splitName;
-        private Bitmap thisImage;
 
         #region Constructors and Constructor Helpers
 
@@ -136,7 +134,7 @@ namespace SobekCM_Resource_Database.Builder
                 if (relative_directory.Length == 0)
                     return filename + "." + extension;
 
-                return relative_directory + "\\" + filename + "." + extension;
+                return relative_directory + "/" + filename + "." + extension;
             }
         }
 
@@ -160,128 +158,6 @@ namespace SobekCM_Resource_Database.Builder
         {
             get { return fileid; }
             set { fileid = value; }
-        }
-
-        /// <summary> Grants direct access to the bitmap which has the quality control image loaded </summary>
-        public Bitmap Image
-        {
-            get { return thisImage; }
-        }
-
-        #endregion
-
-        #region Methods which load the image, draw the file, and clear the image
-
-        /// <summary> Loads the quality control thumbnail into a Bitmap object </summary>
-        /// <param name="Directory"> Location where the files reside </param>
-        /// <returns> TRUE if successful, otherwise FALSE </returns>
-        public bool Load_Image(string Directory)
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1)) return false;
-
-            if (File.Exists(Directory + FileName + ".QC.jpg"))
-            {
-                try
-                {
-                    thisImage = (Bitmap)System.Drawing.Image.FromFile(Directory + FileName + ".QC.jpg");
-                    return true;
-                }
-                catch
-                {
-                    return false;
-                }
-            }
-
-            return false;
-        }
-
-        /// <summary> Clears the loaded quality control thumbnail image from the Bitmap object when complete </summary>
-        public void Clear_Loaded_Image()
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1)) return;
-
-            if (thisImage != null)
-            {
-                thisImage.Dispose();
-            }
-        }
-
-        /// <summary> Draws the current page with the quality control background and writes any existing
-        /// error on the image </summary>
-        /// <param name="G"> Graphics object used to draw upon </param>
-        /// <param name="BorderPen"> Pen to use for the border and for the text </param>
-        /// <param name="X"> X location within the container </param>
-        /// <param name="Y"> Y location within the container</param>
-        /// <param name="Scale"> Scale to draw the quality control thumbnail, used to control size</param>
-        public void Draw(Graphics G, Pen BorderPen, int X, int Y, float Scale)
-        {
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return;
-
-            int currWidth = (int)(Scale * thisImage.Width);
-            int currHeight = (int)(Scale * thisImage.Height);
-
-            // Draw the image first
-            G.DrawImage(thisImage, X, Y, currWidth, currHeight);
-
-            // If there was any errors, show that now
-            if (fileerrortype >= 0)
-            {
-                // Create the necessary objects to draw this error
-                Brush errorBrush = new SolidBrush(Color.Tomato);
-                int fontsize = (int)(45 * Scale);
-                var errorFont = new Font("Tahoma", fontsize, FontStyle.Bold);
-
-                if ((fileerrortype == 4) || (fileerrortype == 6))
-                {
-                    fontsize = (int)(30 * Scale);
-                    errorFont = new Font("Tahoma", fontsize, FontStyle.Bold);
-                }
-
-                if (fileerrortype == 3)
-                {
-                    fontsize = (int)(40 * Scale);
-                    errorFont = new Font("Tahoma", fontsize, FontStyle.Bold);
-                }
-
-                // Draw the text of the errors
-                switch (fileerrortype)
-                {
-                    case 2:
-                        G.DrawString(" CROP", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 1.5)), currWidth, fontsize * 2));
-                        G.DrawString("ERROR", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) + (fontsize * 0.5)), currWidth, fontsize * 2));
-                        break;
-
-                    case 3:
-                        G.DrawString("  IMAGE", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 2.5)), currWidth, fontsize * 2));
-                        G.DrawString("QUALITY", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 0.5)), currWidth, fontsize * 2));
-                        G.DrawString("  ERROR", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) + (fontsize * 1.5)), currWidth, fontsize * 2));
-                        break;
-
-                    case 4:
-                        G.DrawString("ORIENTATION", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 1.5)), currWidth, fontsize * 2));
-                        G.DrawString("  ERROR", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) + (fontsize * 0.5)), currWidth, fontsize * 2));
-                        break;
-
-                    case 5:
-                        G.DrawString(" SKEW", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 1.5)), currWidth, fontsize * 2));
-                        G.DrawString("ERROR", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) + (fontsize * 0.5)), currWidth, fontsize * 2));
-                        break;
-
-                    case 6:
-                        G.DrawString("TECHNICAL", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 2.5)), currWidth, fontsize * 2));
-                        G.DrawString("  SPEC", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) - (fontsize * 0.5)), currWidth, fontsize * 2));
-                        G.DrawString("  ERROR", errorFont, errorBrush, new Rectangle(X + 10, (int)(Y + (currHeight / 2) + (fontsize * 1.5)), currWidth, fontsize * 2));
-                        break;
-                }
-
-                // Dispose of the created objects
-                errorBrush.Dispose();
-                errorFont.Dispose();
-            }
-
-            // Draw the border around the image as well
-            G.DrawRectangle(BorderPen, X, Y, currWidth, currHeight);
         }
 
         #endregion

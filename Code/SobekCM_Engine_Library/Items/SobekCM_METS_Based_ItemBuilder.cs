@@ -436,7 +436,7 @@ namespace SobekCM.Engine_Library.Items
                 {
                     Tracer?.Add_Trace("SobekCM_METS_Based_ItemBuilder.Build_Item_From_METS", "Open local METS file stream ( <a href=\"" + METS_URL + "\">" + METS_Name + "</a> )");
 
-                    string localPath = METS_URL.Replace("/", "\\");
+                    string localPath = METS_URL;
                     if (File.Exists(localPath))
                     {
                         // Read the METS file and create the package
@@ -492,7 +492,7 @@ namespace SobekCM.Engine_Library.Items
                 DataRow mainItemRow = DatabaseInfo.Tables[2].Rows[0];
 
                 Package_To_Finalize.Web.File_Root = mainItemRow["File_Location"].ToString();
-                Package_To_Finalize.Web.AssocFilePath = mainItemRow["File_Location"] + "\\" + Package_To_Finalize.VID + "\\";
+                Package_To_Finalize.Web.AssocFilePath = mainItemRow["File_Location"] + "/" + Package_To_Finalize.VID + "/";
                 Package_To_Finalize.Web.ItemID = Convert.ToInt32(mainItemRow["ItemID"]);
                 Package_To_Finalize.Web.GroupID = Convert.ToInt32(mainItemRow["GroupID"]);
                 Package_To_Finalize.Tracking.Internal_Comments = mainItemRow["Comments"].ToString();

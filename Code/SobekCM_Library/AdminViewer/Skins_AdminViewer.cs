@@ -190,7 +190,7 @@ namespace SobekCM.Library.AdminViewer
                                                 Directory.CreateDirectory(folder);
 
                                                 // Create a default stylesheet
-                                                var writer = new StreamWriter(folder + "\\" + save_value.ToLower() + ".css");
+                                                var writer = new StreamWriter(folder + "/" + save_value.ToLower() + ".css");
                                                 writer.WriteLine("/*  Skin-specific stylesheet used to override values from the base stylesheets */");
                                                 writer.WriteLine();
                                                 writer.WriteLine();
@@ -204,7 +204,7 @@ namespace SobekCM.Library.AdminViewer
                                                 if (!copycurrent)
                                                 {
                                                     // Write the default header file
-                                                    writer = new StreamWriter(folder + "\\html\\header.html");
+                                                    writer = new StreamWriter(folder + "/html/header.html");
                                                     writer.WriteLine("<div id=\"container-inner\">");
                                                     writer.WriteLine();
                                                     writer.WriteLine("<!-- Add the standard header buttons -->");
@@ -253,7 +253,7 @@ namespace SobekCM.Library.AdminViewer
                                                     writer.WriteLine("<br />");
                                                     writer.WriteLine("<br />");
                                                     writer.WriteLine("<span style=\"color: Gray; font-size: 0.8em;\">");
-                                                    writer.WriteLine("To edit this footer or header, edit header.html or footer.html at:  " + folder + "\\html\\ <br />");
+                                                    writer.WriteLine("To edit this footer or header, edit header.html or footer.html at:  " + folder + "/html/ <br />");
                                                     writer.WriteLine("</span>");
                                                     writer.WriteLine();
                                                     writer.WriteLine("</div> <!-- END CONTAINER INNER -->");
@@ -274,7 +274,7 @@ namespace SobekCM.Library.AdminViewer
                                                     writer.WriteLine("<br />");
                                                     writer.WriteLine("<br />");
                                                     writer.WriteLine("<span style=\"color: Gray; font-size: 0.8em;\">");
-                                                    writer.WriteLine("To edit this footer or header, edit header.html or footer.html at:  " + folder + "\\html\\ <br />");
+                                                    writer.WriteLine("To edit this footer or header, edit header.html or footer.html at:  " + folder + "/html/ <br />");
                                                     writer.WriteLine("</span>");
                                                     writer.Flush();
                                                     writer.Close();
@@ -305,11 +305,11 @@ namespace SobekCM.Library.AdminViewer
                                                     //{
                                                     //    File.Copy(current_web_folder + "\\html\\footer_item.html", folder + "\\html\\footer_item.html");
                                                     //}
-                                                    if (File.Exists(folder + "\\" + current_web_skin + ".css"))
+                                                    if (File.Exists(folder + "/" + current_web_skin + ".css"))
                                                     {
-                                                        if (File.Exists(folder + "\\" + new_interface_code + ".css"))
-                                                            File.Delete(folder + "\\" + new_interface_code + ".css");
-                                                        File.Move(folder + "\\" + current_web_skin + ".css", folder + "\\" + new_interface_code + ".css");
+                                                        if (File.Exists(folder + "/" + new_interface_code + ".css"))
+                                                            File.Delete(folder + "/" + new_interface_code + ".css");
+                                                        File.Move(folder + "/" + current_web_skin + ".css", folder + "/" + new_interface_code + ".css");
                                                     }
                                                 }
 
@@ -351,27 +351,27 @@ namespace SobekCM.Library.AdminViewer
                                     // Try to create the directory
                                     try
                                     {
-                                        if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value))
+                                        if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value))
                                         {
-                                            Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value);
+                                            Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value);
                                         }
-                                        if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\html"))
+                                        if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/html"))
                                         {
-                                            Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\html");
+                                            Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/html");
                                         }
                                         if (new_base_code.Length == 0)
                                         {
-                                            if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\buttons"))
+                                            if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/buttons"))
                                             {
-                                                Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\buttons");
+                                                Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/buttons");
                                             }
-                                            if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\tabs"))
+                                            if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/tabs"))
                                             {
-                                                Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\tabs");
+                                                Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/tabs");
                                             }
-                                            if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\zoom_controls"))
+                                            if (!Directory.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/zoom_controls"))
                                             {
-                                                Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins\\" + save_value + "\\zoom_controls");
+                                                Directory.CreateDirectory(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "skins/" + save_value + "/zoom_controls");
                                             }
                                         }
                                     }
@@ -446,8 +446,8 @@ namespace SobekCM.Library.AdminViewer
             foreach (string thisFile in files)
             {
                 var thisFileInfo = new FileInfo(thisFile);
-                if (!File.Exists(DestinationFolder + "\\" + thisFileInfo.Name))
-                    File.Copy(thisFile, DestinationFolder + "\\" + thisFileInfo.Name);
+                if (!File.Exists(DestinationFolder + "/" + thisFileInfo.Name))
+                    File.Copy(thisFile, DestinationFolder + "/" + thisFileInfo.Name);
             }
 
             // Copy all subdirectories
@@ -455,7 +455,7 @@ namespace SobekCM.Library.AdminViewer
             foreach (string thisDirectory in subdirs)
             {
                 var thisDirectoryInfo = new DirectoryInfo(thisDirectory);
-                copy_entire_folder(thisDirectory, DestinationFolder + "\\" + thisDirectoryInfo.Name);
+                copy_entire_folder(thisDirectory, DestinationFolder + "/" + thisDirectoryInfo.Name);
             }
         }
 

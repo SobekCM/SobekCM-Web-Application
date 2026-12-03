@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
+using System;
 using System.IO;
 
 namespace SobekCM.Startup
@@ -22,6 +23,7 @@ namespace SobekCM.Startup
         {
             var contentTypeProvider = new FileExtensionContentTypeProvider();
             contentTypeProvider.Mappings[".glsl"] = "application/octet-stream";
+            contentTypeProvider.Mappings[".unityweb"] = "application/octet-stream";
             app.UseStaticFiles(new StaticFileOptions
             {
                 ContentTypeProvider = contentTypeProvider,
@@ -34,8 +36,8 @@ namespace SobekCM.Startup
 
             foreach (string folder in LegacyContentFolders)
             {
-                string physicalPath = Path.Combine(app.Environment.ContentRootPath, folder);
-                if (Directory.Exists(physicalPath))
+                string physicalPath = Find_Folder(app.Environment.ContentRootPath, folder);
+                if (physicalPath != null)
                 {
                     app.UseStaticFiles(new StaticFileOptions
                     {
@@ -49,6 +51,28 @@ namespace SobekCM.Startup
                     });
                 }
             }
+        }
+
+        /// <summary> Finds a folder under the content root whatever the case of its name ( on Linux the site's folder may
+        /// be named mySobek while requests say /mysobek ) </summary>
+        /// <param name="ContentRoot"> The site's folder </param>
+        /// <param name="Name"> The folder's name, in lower case </param>
+        /// <returns> Full path of the folder, or NULL if there is none </returns>
+        private static string Find_Folder(string ContentRoot, string Name)
+        {
+            string exact = Path.Combine(ContentRoot, Name);
+            if (Directory.Exists(exact))
+                return exact;
+
+            if (!Directory.Exists(ContentRoot))
+                return null;
+
+            foreach (string candidate in Directory.GetDirectories(ContentRoot))
+            {
+                if (String.Equals(Path.GetFileName(candidate), Name, StringComparison.OrdinalIgnoreCase))
+                    return candidate;
+            }
+            return null;
         }
     }
 }

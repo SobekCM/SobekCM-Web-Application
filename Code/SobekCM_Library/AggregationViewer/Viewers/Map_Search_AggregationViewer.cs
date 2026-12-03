@@ -333,17 +333,17 @@ namespace SobekCM.Library.AggregationViewer.Viewers
             string language_code = RequestSpecificValues.Current_Mode.Language;
             if (language_code.Length > 0)
                 language_code = "_" + language_code;
-            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "\\aggregations\\" + RequestSpecificValues.Current_Mode.Aggregation + "\\extra";
+            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "/aggregations/" + RequestSpecificValues.Current_Mode.Aggregation + "/extra";
             string aggregation_specific_faq = String.Empty;
             if (Directory.Exists(directory))
             {
-                if (File.Exists(directory + "\\map_faq" + language_code + ".txt"))
+                if (File.Exists(directory + "/map_faq" + language_code + ".txt"))
                 {
                     Tracer?.Add_Trace("Map_Search_AggregationViewer.Write_Main_HTML", "Reading aggregation specific map search faq");
 
                     try
                     {
-                        var faq_reader = new StreamReader(directory + "\\map_faq" + language_code + ".txt");
+                        var faq_reader = new StreamReader(directory + "/map_faq" + language_code + ".txt");
                         aggregation_specific_faq = faq_reader.ReadToEnd();
                         faq_reader.Close();
                     }
@@ -357,16 +357,16 @@ namespace SobekCM.Library.AggregationViewer.Viewers
             // If no aggregation level FAQ was found, look for a collection wide
             if (aggregation_specific_faq.Length == 0)
             {
-                directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "\\extra\\searchtips";
+                directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "/extra/searchtips";
                 if (Directory.Exists(directory))
                 {
-                    if (File.Exists(directory + "\\map_faq" + language_code + ".txt"))
+                    if (File.Exists(directory + "/map_faq" + language_code + ".txt"))
                     {
                         Tracer?.Add_Trace("Map_Search_AggregationViewer.Write_Main_HTML", "Reading application-wide map search faq");
 
                         try
                         {
-                            var faq_reader = new StreamReader(directory + "\\map_faq" + language_code + ".txt");
+                            var faq_reader = new StreamReader(directory + "/map_faq" + language_code + ".txt");
                             aggregation_specific_faq = faq_reader.ReadToEnd();
                             faq_reader.Close();
                         }

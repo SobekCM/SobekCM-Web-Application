@@ -101,13 +101,13 @@ namespace SobekCM.Library.MySobekViewer
                 // Read this CompleteTemplate
                 var reader = new Template_XML_Reader();
                 completeTemplate = new CompleteTemplate();
-                if (File.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\user\\standard\\" + TEMPLATE_CODE + ".xml"))
+                if (File.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/user/standard/" + TEMPLATE_CODE + ".xml"))
                 {
-                    reader.Read_XML(UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\user\\standard\\" + TEMPLATE_CODE + ".xml", completeTemplate, true);
+                    reader.Read_XML(UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/user/standard/" + TEMPLATE_CODE + ".xml", completeTemplate, true);
                 }
                 else
                 {
-                    reader.Read_XML(UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates\\default\\standard\\" + TEMPLATE_CODE + ".xml", completeTemplate, true);
+                    reader.Read_XML(UI_ApplicationCache_Gateway.Settings.Servers.Base_MySobek_Directory + "templates/default/standard/" + TEMPLATE_CODE + ".xml", completeTemplate, true);
                 }
 
                 // Save this into the cache

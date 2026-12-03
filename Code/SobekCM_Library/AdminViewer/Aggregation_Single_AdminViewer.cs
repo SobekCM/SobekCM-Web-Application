@@ -25,7 +25,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Image = System.Drawing.Image;
 
 #endregion
 
@@ -219,17 +218,17 @@ namespace SobekCM.Library.AdminViewer
                         Complete_Item_Aggregation currentAggregation = SobekEngineClient.Aggregations.Get_Complete_Aggregation(code, true, RequestSpecificValues.Tracer);
 
                         // Backup the old aggregation info
-                        string backup_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + itemAggregation.ObjDirectory.Replace("/", "\\") + "backup\\configs";
+                        string backup_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + itemAggregation.ObjDirectory + "backup/configs";
                         if (!Directory.Exists(backup_folder))
                             Directory.CreateDirectory(backup_folder);
-                        string current_config = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + itemAggregation.ObjDirectory + "\\" + itemAggregation.Code + ".xml";
+                        string current_config = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + itemAggregation.ObjDirectory + "/" + itemAggregation.Code + ".xml";
                         if (File.Exists(current_config))
                         {
                             // Use the last modified date as the name of the backup
                             DateTime lastModifiedDate = (new FileInfo(current_config)).LastWriteTime;
                             string backup_name = itemAggregation.Code + lastModifiedDate.Year + lastModifiedDate.Month.ToString().PadLeft(2, '0') + lastModifiedDate.Day.ToString().PadLeft(2, '0') + lastModifiedDate.Hour.ToString().PadLeft(2, '0') + lastModifiedDate.Minute.ToString().PadLeft(2, '0') + ".xml";
-                            if (!File.Exists(backup_folder + "\\" + backup_name))
-                                File.Copy(current_config, backup_folder + "\\" + backup_name, false);
+                            if (!File.Exists(backup_folder + "/" + backup_name))
+                                File.Copy(current_config, backup_folder + "/" + backup_name, false);
                         }
 
                         // Save the new configuration file
@@ -602,15 +601,15 @@ namespace SobekCM.Library.AdminViewer
             switch (page)
             {
                 case 1:
-                    add_upload_controls(Output, ".gif", aggregationDirectory + "\\images\\buttons", "coll.gif", false, itemAggregation.Code + "|Button", Tracer);
+                    add_upload_controls(Output, ".gif", aggregationDirectory + "/images/buttons", "coll.gif", false, itemAggregation.Code + "|Button", Tracer);
                     break;
 
                 case 5:
-                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg", aggregationDirectory + "\\images\\banners", String.Empty, false, itemAggregation.Code + "|Banners", Tracer);
+                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg", aggregationDirectory + "/images/banners", String.Empty, false, itemAggregation.Code + "|Banners", Tracer);
                     break;
 
                 case 9:
-                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg,.ai,.doc,.docx,.eps,.kml,.pdf,.psd,.pub,.txt,.vsd,.vsdx,.xls,.xlsx,.xml,.zip", aggregationDirectory + "\\uploads", String.Empty, true, itemAggregation.Code + "|Uploads", Tracer);
+                    add_upload_controls(Output, ".gif,.bmp,.jpg,.png,.jpeg,.ai,.doc,.docx,.eps,.kml,.pdf,.psd,.pub,.txt,.vsd,.vsdx,.xls,.xlsx,.xml,.zip", aggregationDirectory + "/uploads", String.Empty, true, itemAggregation.Code + "|Uploads", Tracer);
                     break;
             }
 
@@ -868,7 +867,7 @@ namespace SobekCM.Library.AdminViewer
                 {
                     case "enable_css":
                         itemAggregation.CSS_File = itemAggregation.Code + ".css";
-                        string file = aggregationDirectory + "\\" + itemAggregation.CSS_File;
+                        string file = aggregationDirectory + "/" + itemAggregation.CSS_File;
                         if (!File.Exists(file))
                         {
                             var writer = new StreamWriter(file);
@@ -890,9 +889,9 @@ namespace SobekCM.Library.AdminViewer
                         {
                             string enumVal = language;
                             string new_file_name = "text_" + language.ToLower() + ".html";
-                            string new_file = aggregationDirectory + "\\html\\home\\" + new_file_name;
-                            if (!Directory.Exists(aggregationDirectory + "\\html\\home"))
-                                Directory.CreateDirectory(aggregationDirectory + "\\html\\home");
+                            string new_file = aggregationDirectory + "/html/home/" + new_file_name;
+                            if (!Directory.Exists(aggregationDirectory + "/html/home"))
+                                Directory.CreateDirectory(aggregationDirectory + "/html/home");
                             bool created_exists = false;
                             if ((copyFrom.Length > 0) && (PathTraversalGuard.TryResolveContainedPath(aggregationDirectory, copyFrom, out string copy_file)))
                             {
@@ -908,7 +907,7 @@ namespace SobekCM.Library.AdminViewer
                                 File.WriteAllText(new_file, starterHtml + Environment.NewLine);
                             }
 
-                            itemAggregation.Add_Home_Page_File("html\\home\\" + new_file_name, enumVal, false);
+                            itemAggregation.Add_Home_Page_File("html/home/" + new_file_name, enumVal, false);
 
                             // Add this to the list of JUST ADDED home pages, which can't be edited or viewed until saved
                             List<string> newLanguages = Context.SessionObject()["Item_Aggr_Edit_" + itemAggregation.Code + "_NewLanguages"] as List<string> ?? new List<string>();
@@ -926,7 +925,7 @@ namespace SobekCM.Library.AdminViewer
                             string enumVal = blanguage;
                             if (btype == "standard")
                             {
-                                itemAggregation.Add_Banner_Image("images\\banners\\" + bfile, enumVal);
+                                itemAggregation.Add_Banner_Image("images/banners/" + bfile, enumVal);
                             }
                             else
                             {
@@ -935,19 +934,16 @@ namespace SobekCM.Library.AdminViewer
                                     btypeEnum = Item_Aggregation_Front_Banner_Type_Enum.Left;
                                 if (btype == "right")
                                     btypeEnum = Item_Aggregation_Front_Banner_Type_Enum.Right;
-                                var newFront = new Item_Aggregation_Front_Banner("images\\banners\\" + bfile) { Type = btypeEnum };
+                                var newFront = new Item_Aggregation_Front_Banner("images/banners/" + bfile) { Type = btypeEnum };
 
                                 try
                                 {
-                                    string banner_file = aggregationDirectory + "\\images\\banners\\" + bfile;
-                                    if ((File.Exists(banner_file)) && (OperatingSystem.IsWindowsVersionAtLeast(6, 1)))
+                                    string banner_file = aggregationDirectory + "/images/banners/" + bfile;
+                                    // Read from the file's header, which works on every operating system
+                                    if (Image_Size.Read(banner_file, out int bannerWidth, out int bannerHeight))
                                     {
-                                        using (Image bannerImage = Image.FromFile(banner_file))
-                                        {
-                                            newFront.Width = (ushort)bannerImage.Width;
-                                            newFront.Height = (ushort)bannerImage.Height;
-                                            bannerImage.Dispose();
-                                        }
+                                        newFront.Width = (ushort)Math.Min(bannerWidth, ushort.MaxValue);
+                                        newFront.Height = (ushort)Math.Min(bannerHeight, ushort.MaxValue);
                                     }
                                 }
                                 catch (Exception)
@@ -987,7 +983,7 @@ namespace SobekCM.Library.AdminViewer
                         if ((action.Length > 0) && (action.IndexOf("delete_image_") == 0))
                         {
                             string banner_file = PathTraversalGuard.SanitizeFileName(action.Replace("delete_image_", ""));
-                            string path_file = aggregationDirectory + "\\images\\banners\\" + banner_file;
+                            string path_file = aggregationDirectory + "/images/banners/" + banner_file;
                             if (File.Exists(path_file))
                             {
                                 try
@@ -1204,7 +1200,7 @@ namespace SobekCM.Library.AdminViewer
 
                     string file = RequestSpecificValues.Current_Mode.Base_Design_URL + "aggregations/" + itemAggregation.Code + "/" + thisHomeSource.Value.Source.Replace("\\", "/");
 
-                    Output.WriteLine("          <td><a href=\"" + file + "\" title=\"View source file\">" + thisHomeSource.Value.Source.Replace("html\\home\\", "") + "</a></td>");
+                    Output.WriteLine("          <td><a href=\"" + file + "\" title=\"View source file\">" + thisHomeSource.Value.Source.Replace("html/home/", "") + "</a></td>");
                     Output.Write("          <td class=\"sbkAdm_ActionLink\" >( ");
 
                     if (!newLanguages.Contains(thisHomeSource.Key))
@@ -1312,7 +1308,7 @@ namespace SobekCM.Library.AdminViewer
             Output.WriteLine("  <tr class=\"sbkSaav_TextRow\"><td colspan=\"3\"><p>This section shows all the existing language-specific banners for this aggregation and allows you upload new banners for this aggregation.</p></td></tr>");
 
             // Get list of existing banners
-            string banner_folder = aggregationDirectory + "\\images\\banners";
+            string banner_folder = aggregationDirectory + "/images/banners";
             if (!Directory.Exists(banner_folder))
                 Directory.CreateDirectory(banner_folder);
             string[] banner_files = SobekCM_File_Utilities.GetFiles(banner_folder, "*.jpg|*.bmp|*.gif|*.png");
@@ -3368,10 +3364,10 @@ namespace SobekCM.Library.AdminViewer
                                 newPage.Parent_Code = String.Empty;
                                 break;
                         }
-                        string html_source_dir = aggregationDirectory + "\\html\\browse";
+                        string html_source_dir = aggregationDirectory + "/html/browse";
                         if (!Directory.Exists(html_source_dir))
                             Directory.CreateDirectory(html_source_dir);
-                        string html_source_file = html_source_dir + "\\" + childPageCode + "_" + (UI_ApplicationCache_Gateway.Configuration.Languages.Default_Language?.Code ?? "en") + ".html";
+                        string html_source_file = html_source_dir + "/" + childPageCode + "_" + (UI_ApplicationCache_Gateway.Configuration.Languages.Default_Language?.Code ?? "en") + ".html";
                         if (!File.Exists(html_source_file))
                         {
                             var htmlContent = new HTML_Based_Content{
@@ -3382,7 +3378,7 @@ namespace SobekCM.Library.AdminViewer
                             };
                             htmlContent.Save_To_File(html_source_file);
                         }
-                        newPage.Add_Static_HTML_Source("html\\browse\\" + childPageCode + "_" + (UI_ApplicationCache_Gateway.Configuration.Languages.Default_Language?.Code ?? "en") + ".html", (UI_ApplicationCache_Gateway.Configuration.Languages.Default_Language?.Code ?? "en"));
+                        newPage.Add_Static_HTML_Source("html/browse/" + childPageCode + "_" + (UI_ApplicationCache_Gateway.Configuration.Languages.Default_Language?.Code ?? "en") + ".html", (UI_ApplicationCache_Gateway.Configuration.Languages.Default_Language?.Code ?? "en"));
 
                         itemAggregation.Add_Child_Page(newPage);
 
@@ -3634,7 +3630,7 @@ namespace SobekCM.Library.AdminViewer
                 int errorCode = SobekCM_Database.Delete_Item_Aggregation(code_to_delete, RequestSpecificValues.Current_User.Is_System_Admin, RequestSpecificValues.Current_User.Full_Name, null, out delete_error);
                 if (errorCode <= 0)
                 {
-                    string delete_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + code_to_delete;
+                    string delete_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + code_to_delete;
                     if (!SobekCM_File_Utilities.Delete_Folders_Recursively(delete_folder))
                         actionMessage = "Deleted '" + code_to_delete + "' subcollection<br /><br />Unable to remove subcollection directory<br /><br />Some of the files may be in use";
                     else
@@ -3795,7 +3791,7 @@ namespace SobekCM.Library.AdminViewer
             if ((action.Length > 0) && (action.IndexOf("delete_") == 0))
             {
                 string file = PathTraversalGuard.SanitizeFileName(action.Substring(7));
-                string path_file = aggregationDirectory + "\\uploads\\" + file;
+                string path_file = aggregationDirectory + "/uploads/" + file;
                 if (File.Exists(path_file))
                 {
                     try
@@ -3846,7 +3842,7 @@ namespace SobekCM.Library.AdminViewer
             Output.WriteLine("  </tr>");
             Output.WriteLine("  <tr class=\"sbkSaav_SingleRow\"><td colspan=\"3\">&nbsp;</td></tr>");
 
-            string uploads_dir = aggregationDirectory + "\\uploads";
+            string uploads_dir = aggregationDirectory + "/uploads";
             if (Directory.Exists(uploads_dir))
             {
                 // Add existing IMAGES
@@ -4063,12 +4059,12 @@ namespace SobekCM.Library.AdminViewer
                 string css_contents = Form["admin_aggr_css_edit"].TrimFirst();
                 if (css_contents.Length == 0)
                     css_contents = "/**  Aggregation-level CSS for " + itemAggregation.Code + " **/";
-                string file = aggregationDirectory + "\\" + itemAggregation.Code + ".css";
+                string file = aggregationDirectory + "/" + itemAggregation.Code + ".css";
 
                 // Just in case there was a custom CSS referenced
                 if (!String.IsNullOrEmpty(itemAggregation.CSS_File))
                 {
-                    file = aggregationDirectory + "\\" + itemAggregation.CSS_File;
+                    file = aggregationDirectory + "/" + itemAggregation.CSS_File;
                 }
                 else // this WAS null.. so actually assign this back
                 {
@@ -4086,7 +4082,7 @@ namespace SobekCM.Library.AdminViewer
         {
             // Get the CSS file's contents
             string css_contents;
-            string file = aggregationDirectory + "\\" + itemAggregation.CSS_File;
+            string file = aggregationDirectory + "/" + itemAggregation.CSS_File;
             if (File.Exists(file))
             {
                 var reader = new StreamReader(file);
@@ -4147,8 +4143,8 @@ namespace SobekCM.Library.AdminViewer
                     string title = Form["admin_aggr_new_version_label"];
                     string copyFrom = Form["admin_aggr_new_version_copy"];
 
-                    string file = "html\\browse\\" + childPage.Code + "_" + language + ".html";
-                    string fileDir = aggregationDirectory + "\\" + file;
+                    string file = "html/browse/" + childPage.Code + "_" + language + ".html";
+                    string fileDir = aggregationDirectory + "/" + file;
                     string languageEnum = language;
 
                     // Create the source file FIRST

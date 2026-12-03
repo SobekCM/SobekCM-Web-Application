@@ -30,11 +30,9 @@ using SobekCM.Library.Localization;
 using SobekCM_Resource_Database;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Image = System.Drawing.Image;
 
 // STAGE 1: Upload new TEI or set mapping
 // STAGE 2: Edit TEI
@@ -149,9 +147,9 @@ namespace SobekCM.Library.MySobekViewer
             {
                 RequestSpecificValues.Tracer.Add_Trace("Edit_TEI_Item_MySobekViewer.Constructor", "Reading template");
 
-                string user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\templates\\user\\edit.xml");
+                string user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/templates/user/edit.xml");
                 if (!File.Exists(user_template))
-                    user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\templates\\default\\edit.xml");
+                    user_template = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/templates/default/edit.xml");
 
 
                 // Read this CompleteTemplate
@@ -252,7 +250,7 @@ namespace SobekCM.Library.MySobekViewer
             // Find the TEI file
             if (Directory.Exists(userInProcessDirectory))
             {
-                string[] tei_files = Directory.GetFiles(userInProcessDirectory, "*.xml");
+                string[] tei_files = SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.xml");
                 if (tei_files.Length > 1)
                 {
                     // Two XML files, so delete all but the latest
@@ -487,7 +485,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep >= 8)
             {
                 // Validate that a METS file exists
-                if (Directory.GetFiles(userInProcessDirectory, "*.mets*").Length == 0)
+                if (SobekCM_File_Utilities.Find_Files(userInProcessDirectory, "*.mets*").Length == 0)
                 {
                     RequestSpecificValues.Current_Mode.My_Sobek_SubMode = "2";
                     UrlWriterHelper.Redirect(RequestSpecificValues.Current_Mode, Context);
@@ -554,7 +552,7 @@ namespace SobekCM.Library.MySobekViewer
                 }
                 catch (Exception ee)
                 {
-                    var writer = new StreamWriter(userInProcessDirectory + "\\exception.txt", false);
+                    var writer = new StreamWriter(userInProcessDirectory + "/exception.txt", false);
                     writer.WriteLine("ERROR CAUGHT WHILE SAVING NEW DIGITAL RESOURCE");
                     writer.WriteLine(DateTime.Now.ToString());
                     writer.WriteLine();
@@ -566,8 +564,8 @@ namespace SobekCM.Library.MySobekViewer
                 }
 
                 // Assign the file root and assoc file path
-                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "\\" + Item_To_Complete.BibID.Substring(2, 2) + "\\" + Item_To_Complete.BibID.Substring(4, 2) + "\\" + Item_To_Complete.BibID.Substring(6, 2) + "\\" + Item_To_Complete.BibID.Substring(8, 2);
-                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "\\" + Item_To_Complete.VID + "\\";
+                Item_To_Complete.Web.File_Root = Item_To_Complete.BibID.Substring(0, 2) + "/" + Item_To_Complete.BibID.Substring(2, 2) + "/" + Item_To_Complete.BibID.Substring(4, 2) + "/" + Item_To_Complete.BibID.Substring(6, 2) + "/" + Item_To_Complete.BibID.Substring(8, 2);
+                Item_To_Complete.Web.AssocFilePath = Item_To_Complete.Web.File_Root + "/" + Item_To_Complete.VID + "/";
 
                 // Save the item settings
                 SobekCM_Item_Database.Set_Item_Setting_Value(Item_To_Complete.Web.ItemID, "TEI.Source_File", Path.GetFileName(new_tei_file));
@@ -576,7 +574,7 @@ namespace SobekCM.Library.MySobekViewer
 
                 // Find the actual XSLT file
                 string xslt_directory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins", "tei", "xslt");
-                string[] xslt_files = Directory.GetFiles(xslt_directory, PathTraversalGuard.SanitizeFileName(xslt_file) + ".xsl*");
+                string[] xslt_files = SobekCM_File_Utilities.Find_Files(xslt_directory, PathTraversalGuard.SanitizeFileName(xslt_file) + ".xsl*");
                 SobekCM_Item_Database.Set_Item_Setting_Value(Item_To_Complete.Web.ItemID, "TEI.XSLT", Path.GetFileName(xslt_files[0]));
 
                 // Add the TEI viewer
@@ -630,17 +628,17 @@ namespace SobekCM.Library.MySobekViewer
                 // Save the marc xml file
                 var marcWriter = new MarcXML_File_ReaderWriter();
                 string errorMessage;
-                marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "\\marc.xml", Item_To_Complete, options, out errorMessage);
+                marcWriter.Write_Metadata(Item_To_Complete.Source_Directory + "/marc.xml", Item_To_Complete, options, out errorMessage);
 
                 // Delete the TEMP mets file
-                if (File.Exists(userInProcessDirectory + "\\TEMP000001_00001.mets"))
-                    File.Delete(userInProcessDirectory + "\\TEMP000001_00001.mets");
+                if (File.Exists(userInProcessDirectory + "/TEMP000001_00001.mets"))
+                    File.Delete(userInProcessDirectory + "/TEMP000001_00001.mets");
 
                 // Rename the METS file to the XML file                
-                if ((!File.Exists(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml")) &&
-                    (File.Exists(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets")))
+                if ((!File.Exists(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml")) &&
+                    (File.Exists(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets")))
                 {
-                    File.Move(userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets", userInProcessDirectory + "\\" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml");
+                    File.Move(userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets", userInProcessDirectory + "/" + Item_To_Complete.BibID + "_" + Item_To_Complete.VID + ".mets.xml");
                 }
 
                 string serverNetworkFolder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + Item_To_Complete.Web.AssocFilePath;
@@ -1128,7 +1126,7 @@ namespace SobekCM.Library.MySobekViewer
             if (currentProcessStep == 3)
             {
                 // Get the mapping file
-                string complete_mapping_file = Path.Combine(UI.UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins\\tei\\mapping", mapping_file + ".xml");
+                string complete_mapping_file = Path.Combine(UI.UI_ApplicationCache_Gateway.Settings.Servers.Application_Server_Network, "plugins/tei/mapping", mapping_file + ".xml");
                 string complete_tei_file = original_tei_file;
                 if (!String.IsNullOrEmpty(new_tei_file))
                     complete_tei_file = Path.Combine(userInProcessDirectory, new_tei_file);

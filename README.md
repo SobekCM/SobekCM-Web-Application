@@ -87,6 +87,10 @@ Batch Files/                      Legacy .NET Framework deployment scripts (aspn
 
 The web application expects institution-specific **design files** (skins, templates, static assets) to be copied in from a running SobekCM instance's `design` folder — these are not checked into this repository.
 
+### Running on Linux
+
+The `linux` branch lets the web application and the Builder run on Linux ( Kestrel behind nginx, as a systemd service ) as well as on Windows. See [LINUX.md](LINUX.md) for what changed, file name case ( and the `Scripts/Rename-SiteFilesLowercase.ps1` check ), the Data Protection certificate, and nginx / systemd examples.
+
 ## More information
 
 Historical documentation and help pages are linked from [sobekrepository.org](https://sobekrepository.org). 

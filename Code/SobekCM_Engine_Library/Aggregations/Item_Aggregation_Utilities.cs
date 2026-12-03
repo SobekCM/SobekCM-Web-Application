@@ -52,7 +52,7 @@ namespace SobekCM.Engine_Library.Aggregations
             }
 
             // Add all the values to this object
-            string xmlDataFile = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + hierarchyObject.ObjDirectory + "\\" + hierarchyObject.Code + ".xml";
+            string xmlDataFile = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + hierarchyObject.ObjDirectory + "/" + hierarchyObject.Code + ".xml";
             if (File.Exists(xmlDataFile))
             {
                 Tracer?.Add_Trace("Item_Aggregation_Utilities.Get_Item_Aggregation", "Reading aggregation XML configuration file");
@@ -76,7 +76,7 @@ namespace SobekCM.Engine_Library.Aggregations
                 // If no HTML found, just add one
                 if ((hierarchyObject.Home_Page_File_Dictionary == null) || (hierarchyObject.Home_Page_File_Dictionary.Count == 0))
                 {
-                    hierarchyObject.Add_Home_Page_File("html\\home\\text.html", "default", false);
+                    hierarchyObject.Add_Home_Page_File("html/home/text.html", "default", false);
                 }
 
                 // If no banner found, just add one
@@ -92,7 +92,7 @@ namespace SobekCM.Engine_Library.Aggregations
             }
 
             // Now, look for any satellite configuration files
-            string contactFormFile = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + hierarchyObject.ObjDirectory + "\\config\\sobekcm_contactform.config";
+            string contactFormFile = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + hierarchyObject.ObjDirectory + "/config/sobekcm_contactform.config";
             if (File.Exists(contactFormFile))
             {
                 Tracer?.Add_Trace("Item_Aggregation_Utilities.Get_Item_Aggregation", "Found aggregation-specific contact form configuration file");
@@ -158,7 +158,7 @@ namespace SobekCM.Engine_Library.Aggregations
             // Collect the list of items in the browse folder
             if (Directory.Exists(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + ThisObject.ObjDirectory + "html/browse"))
             {
-                string[] files = Directory.GetFiles(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + ThisObject.ObjDirectory + "html/browse", "*.htm*");
+                string[] files = SobekCM_File_Utilities.Find_Files(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + ThisObject.ObjDirectory + "html/browse", "*.htm*");
                 foreach (string thisFile in files)
                 {
                     // Get the new browse info object
@@ -173,7 +173,7 @@ namespace SobekCM.Engine_Library.Aggregations
             // Collect the list of items in the info folder
             if (Directory.Exists(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + ThisObject.ObjDirectory + "html/info"))
             {
-                string[] files = Directory.GetFiles(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + ThisObject.ObjDirectory + "html/info", "*.htm*");
+                string[] files = SobekCM_File_Utilities.Find_Files(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + ThisObject.ObjDirectory + "html/info", "*.htm*");
                 foreach (string thisFile in files)
                 {
                     // Get the title for this file

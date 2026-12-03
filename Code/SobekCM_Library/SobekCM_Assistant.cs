@@ -63,7 +63,7 @@ namespace SobekCM.Library
             foreach (string snippetDir in UI_ApplicationCache_Gateway.Configuration.Languages.SnippetDirectories)
             {
                 string directory = Path.Combine(snippetDir, "aggregations");
-                string filePath = directory + "\\" + FragmentName + "_" + languageCode.ToUpper() + ".html";
+                string filePath = directory + "/" + FragmentName + "_" + languageCode.ToUpper() + ".html";
                 if ( File.Exists(filePath))
                 {
                     fragment = Read_Html_Fragment_File(filePath);
@@ -79,7 +79,7 @@ namespace SobekCM.Library
                 foreach (string snippetDir in UI_ApplicationCache_Gateway.Configuration.Languages.SnippetDirectories)
                 {
                     string directory = Path.Combine(snippetDir, "aggregations");
-                    string filePath = directory + "\\" + FragmentName + "_" + defaultLanguageCode.ToUpper() + ".html";
+                    string filePath = directory + "/" + FragmentName + "_" + defaultLanguageCode.ToUpper() + ".html";
                     if (File.Exists(filePath))
                     {
                         fragment = Read_Html_Fragment_File(filePath);
@@ -139,7 +139,7 @@ namespace SobekCM.Library
 
             if (Simple_Web_Content == null)
             {
-                Current_Mode.Error_Message = "Unable to retrieve simple text item '" + Current_Mode.Info_Browse_Mode.Replace("_", "\\") + "'";
+                Current_Mode.Error_Message = "Unable to retrieve simple text item '" + Current_Mode.Info_Browse_Mode.Replace("_", "/") + "'";
                 return false;
             }
 
@@ -167,12 +167,12 @@ namespace SobekCM.Library
                         sitemap_file = sitemap_file + ".sitemap";
 
                     // Only continue if the file exists
-                    if (File.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\sitemaps\\" + sitemap_file))
+                    if (File.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/sitemaps/" + sitemap_file))
                     {
                         Tracer?.Add_Trace("SobekCM_Assistant.Get_Simple_Web_Content_Text", "Reading site map file");
 
                         // Try to read this sitemap file
-                        Site_Map = SobekCM_SiteMap_Reader.Read_SiteMap_File(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\sitemaps\\" + sitemap_file);
+                        Site_Map = SobekCM_SiteMap_Reader.Read_SiteMap_File(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/sitemaps/" + sitemap_file);
 
                         // If the sitemap file was succesfully read, cache it
                         if (Site_Map != null)
@@ -180,13 +180,13 @@ namespace SobekCM.Library
                             CachedDataManager.Store_Site_Map(Site_Map, Simple_Web_Content.SiteMap, Tracer);
                         }
                     }
-                    else if (File.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + sitemap_file))
+                    else if (File.Exists(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + sitemap_file))
                     {
                         // This is just for some legacy material
                         Tracer?.Add_Trace("SobekCM_Assistant.Get_Simple_Web_Content_Text", "Reading site map file");
 
                         // Try to read this sitemap file
-                        Site_Map = SobekCM_SiteMap_Reader.Read_SiteMap_File(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + sitemap_file);
+                        Site_Map = SobekCM_SiteMap_Reader.Read_SiteMap_File(UI_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + sitemap_file);
 
                         // If the sitemap file was succesfully read, cache it
                         if (Site_Map != null)

@@ -6,18 +6,25 @@ set stagingroot=C:\Staging
 set staging=%stagingroot%\Web
 set quiet=0
 set symbols=0
+set linux=0
 
 :parse_args
 if "%~1"=="" goto args_done
 if /I "%~1"=="-q" set quiet=1
 if /I "%~1"=="-quiet" set quiet=1
 if /I "%~1"=="-symbols" set symbols=1
+if /I "%~1"=="-linux" set linux=1
 shift
 goto parse_args
 :args_done
 
 set publishargs=
 if "%symbols%"=="1" set publishargs=-p:CopyOutputSymbolsToPublishDirectory=true -p:AllowedReferenceRelatedFileExtensions=.pdb
+
+REM -linux publishes for a Linux server ( see LINUX.md ) into C:\Staging\Web-Linux instead of C:\Staging\Web.
+REM ( A plain publish runs on Linux too; this one carries only Linux's native libraries. )
+if "%linux%"=="1" set publishargs=%publishargs% -p:SobekPublishRuntime=linux-x64
+if "%linux%"=="1" set staging=%stagingroot%\Web-Linux
 
 echo.
 echo ======================================================

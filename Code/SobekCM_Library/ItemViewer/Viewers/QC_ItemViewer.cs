@@ -241,16 +241,16 @@ namespace SobekCM.Library.ItemViewer.Viewers
             // If the QC work is already in process, we may find a temporary METS file to read.
 
             // Determine the in process directory for this
-            userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + CurrentUser.UserName.Replace(".", "").Replace("@", "") + "\\qcwork\\" + BriefItem.BibID + "_" + BriefItem.VID;
+            userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + CurrentUser.UserName.Replace(".", "").Replace("@", "") + "/qcwork/" + BriefItem.BibID + "_" + BriefItem.VID;
             if (CurrentUser.ShibbID.Trim().Length > 0)
-                userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "\\" + CurrentUser.ShibbID + "\\qcwork\\" + BriefItem.BibID + "_" + BriefItem.VID;
+                userInProcessDirectory = UI_ApplicationCache_Gateway.Settings.Servers.In_Process_Submission_Location + "/" + CurrentUser.ShibbID + "/qcwork/" + BriefItem.BibID + "_" + BriefItem.VID;
 
             // Make the folder for the user in process directory
             if (!Directory.Exists(userInProcessDirectory))
                 Directory.CreateDirectory(userInProcessDirectory);
 
             // Create the name for the tempoary METS file?
-            metsInProcessFile = userInProcessDirectory + "\\" + BriefItem.BibID + "_" + BriefItem.VID + ".mets.xml";
+            metsInProcessFile = userInProcessDirectory + "/" + BriefItem.BibID + "_" + BriefItem.VID + ".mets.xml";
 
             // Is this work in the user's SESSION state?
             qc_item = Context.SessionObject()[BriefItem.BibID + "_" + BriefItem.VID + " QC Work"] as SobekCM_Item;
@@ -1056,7 +1056,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
             }
             catch (Exception e)
             {
-                string error_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + qc_item.Web.AssocFilePath + "\\sobek_files";
+                string error_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + qc_item.Web.AssocFilePath + "/sobek_files";
                 if (!Directory.Exists(error_folder))
                     Directory.CreateDirectory(error_folder);
                 string error_message_file = "qc_error_" + DateTime.Now.Year + "_" + DateTime.Now.Month.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Day.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Hour.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Minute.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Second.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Millisecond + ".txt";
@@ -1461,11 +1461,11 @@ namespace SobekCM.Library.ItemViewer.Viewers
             }
             catch (Exception e)
             {
-                string error_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + qc_item.Web.AssocFilePath + "\\sobek_files";
+                string error_folder = UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network + qc_item.Web.AssocFilePath + "/sobek_files";
                 if (!Directory.Exists(error_folder))
                     Directory.CreateDirectory(error_folder);
                 string error_message_file = "qc_error_" + DateTime.Now.Year + "_" + DateTime.Now.Month.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Day.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Hour.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Minute.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Second.ToString().PadLeft(2, '0') + "_" + DateTime.Now.Millisecond + ".txt";
-                var writer = new StreamWriter(error_folder + "\\" + error_message_file, true);
+                var writer = new StreamWriter(error_folder + "/" + error_message_file, true);
 
                 writer.WriteLine("EXCEPTION CAUGHT DURING SAVE_FROM_FORM_REQUEST_TO_ITEM METHOD (2nd spot)");
                 writer.WriteLine();
@@ -1521,14 +1521,14 @@ namespace SobekCM.Library.ItemViewer.Viewers
                     DateTime lastWriteTime = (new FileInfo(current_mets)).LastWriteTime;
 
                     // Determine the name of the new backup METS
-                    string backup_mets_name = backup_directory + "\\" + qc_item.METS_Header.ObjectID + "_" + lastWriteTime.Year + "_" + lastWriteTime.Month.ToString().PadLeft(2, '0') + "_" + lastWriteTime.Day.ToString().PadLeft(2, '0') + ".mets.bak";
+                    string backup_mets_name = backup_directory + "/" + qc_item.METS_Header.ObjectID + "_" + lastWriteTime.Year + "_" + lastWriteTime.Month.ToString().PadLeft(2, '0') + "_" + lastWriteTime.Day.ToString().PadLeft(2, '0') + ".mets.bak";
                     if (File.Exists(backup_mets_name))
                     {
                         int version = 1;
                         do
                         {
                             version++;
-                            backup_mets_name = backup_directory + "\\" + qc_item.METS_Header.ObjectID + "_" + lastWriteTime.Year + "_" + lastWriteTime.Month.ToString().PadLeft(2, '0') + "_" + lastWriteTime.Day.ToString().PadLeft(2, '0') + "_v" + version.ToString().PadLeft(2, '0') + ".mets.bak";
+                            backup_mets_name = backup_directory + "/" + qc_item.METS_Header.ObjectID + "_" + lastWriteTime.Year + "_" + lastWriteTime.Month.ToString().PadLeft(2, '0') + "_" + lastWriteTime.Day.ToString().PadLeft(2, '0') + "_v" + version.ToString().PadLeft(2, '0') + ".mets.bak";
                         } while (File.Exists(backup_mets_name));
                     }
 
@@ -1849,7 +1849,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
                 // Check that the thumbnail exists (TODO:  cache this so it only happens once)
                 if (thumbnail_filename.Length > 0)
                 {
-                    string thumbnail_check = qc_item.Source_Directory + "\\" + thumbnail_filename;
+                    string thumbnail_check = qc_item.Source_Directory + "/" + thumbnail_filename;
                     if (!File.Exists(thumbnail_check))
                     {
                         thumbnail_filename = String.Empty;
@@ -1872,7 +1872,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
                     //Check that the JPEG image exists
                     if (filename.Length > 0)
                     {
-                        string filename_check = qc_item.Source_Directory + "\\" + filename;
+                        string filename_check = qc_item.Source_Directory + "/" + filename;
                         if (!File.Exists(filename_check))
                         {
                             filename = String.Empty;

@@ -17,7 +17,10 @@ namespace SobekCM.Tools
             if (string.IsNullOrEmpty(UntrustedFileName))
                 return string.Empty;
 
-            return Path.GetFileName(UntrustedFileName);
+            // Both separators, on every operating system: on Linux a backslash isn't a separator, so Path.GetFileName alone
+            // would keep "..\..\x" or a browser's "C:\fakepath\x.jpg" whole, as one ( odd ) file name
+            int lastSeparator = UntrustedFileName.LastIndexOfAny(new[] { '/', '\\' });
+            return Path.GetFileName(lastSeparator >= 0 ? UntrustedFileName.Substring(lastSeparator + 1) : UntrustedFileName);
         }
 
         /// <summary> Resolves a possibly-tainted relative path against a base directory and

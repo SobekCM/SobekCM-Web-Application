@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -21,16 +20,13 @@ using SobekCM.Library.UI;
 using SobekCM.Startup;
 using System;
 using System.IO;
-using System.Runtime.Versioning;
 using System.Threading;
 
 namespace SobekCM
 {
     public class Program
     {
-        // This app is always IIS-hosted on Windows (see ProtectKeysWithDpapi below), so the
-        // Windows-only Data Protection APIs used here are safe to call unconditionally.
-        [SupportedOSPlatform("windows")]
+        // Runs under IIS on Windows, or behind a reverse proxy ( nginx ) as a systemd service on Linux -- see LINUX.md
         public static void Main(string[] args)
         {
             // The ThreadPool only grows by ~1 thread per ~500ms once exhausted, so a sudden burst of
@@ -42,15 +38,16 @@ namespace SobekCM
 
             var builder = WebApplication.CreateBuilder(args);
 
+            // Under systemd ( Linux, Type=notify ) this tells systemd when the site is listening and logs to the
+            // journal; anywhere else it does nothing
+            builder.Host.UseSystemd();
+
             // Data Protection keys default to IIS's per-app-pool-identity storage (registry or user
             // profile), which breaks with "Error occurred during a cryptographic operation" whenever the
-            // app pool identity/SID changes across a recycle or redeploy. Persisting to a stable folder
-            // outside the deployed app path (so redeploys never touch it) and protecting at machine scope
-            // rather than the app pool's identity avoids that churn.
-            builder.Services.AddDataProtection()
-                .SetApplicationName("SobekCM")
-                .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SobekCM", "DataProtection-Keys")))
-                .ProtectKeysWithDpapi(protectToLocalMachine: true);
+            // app pool identity/SID changes across a recycle or redeploy. They are kept in a stable folder
+            // outside the deployed app path instead (so redeploys never touch it), protected by DPAPI at
+            // machine scope on Windows, or by a certificate ( required on Linux ) -- see DataProtectionStartup
+            DataProtectionStartup.Add(builder.Services, builder.Configuration, builder.Environment);
 
             // Session requires a distributed cache backing store
             var sessionIdleTimeout = TimeSpan.FromMinutes(builder.Configuration.GetValue<int>("Session:IdleTimeoutMinutes", 90));

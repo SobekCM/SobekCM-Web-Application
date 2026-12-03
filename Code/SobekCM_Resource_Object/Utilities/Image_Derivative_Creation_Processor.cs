@@ -1,6 +1,7 @@
 #region Using directives
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -651,11 +652,182 @@ namespace SobekCM.Resource_Object.Utilities
 
             if ((!File.Exists(full_destination_name)) || (File.GetLastWriteTime(full_destination_name).CompareTo(File.GetLastWriteTime(SourceFileName)) < 0))
             {
-                // Save the JPEG2000
-                returnVal = Kakadu_Create_JPEG2000(SourceFileName, full_destination_name, ParentLogId, PackageName);
+                // Kakadu when it is installed beside the Builder; else OpenJPEG, when the Builder's configuration names it
+                if ((!File.Exists(Resolve_Executable(kakadu_path, "kdu_compress_libtiff"))) && (!String.IsNullOrEmpty(OpenJpeg_Executable)) && (File.Exists(OpenJpeg_Executable)))
+                    returnVal = OpenJpeg_Create_JPEG2000(SourceFileName, full_destination_name, ParentLogId, PackageName);
+                else
+                    returnVal = Kakadu_Create_JPEG2000(SourceFileName, full_destination_name, ParentLogId, PackageName);
             }
 
             return returnVal;
+        }
+
+        /// <summary> OpenJPEG's encoder ( opj_compress ), used for JPEG2000s when Kakadu isn't installed beside the Builder </summary>
+        /// <remarks> Set from &lt;OpenJpeg_Executable&gt; in the Builder's sobekcm.config ( e.g. /usr/bin/opj_compress, Debian's
+        /// libopenjp2-tools ).  Process-wide: one Builder, one machine. </remarks>
+        public static string OpenJpeg_Executable { get; set; }
+
+        /// <summary> The layers Kakadu is asked for, in bits per pixel ( best first ).  OpenJPEG is given the same layers as
+        /// compression ratios, which depend on the image's own bits per pixel. </summary>
+        private static readonly double[] JPEG2000_LAYER_RATES = { 1.0, 0.84, 0.7, 0.6, 0.5, 0.4, 0.35, 0.3, 0.25, 0.21, 0.18, 0.15, 0.125, 0.1, 0.088, 0.075, 0.0625, 0.05, 0.04419, 0.03716, 0.03125, 0.025, 0.0221, 0.01858, 0.015625 };
+
+        /// <summary> Creates a JPEG2000 with OpenJPEG, laid out as the Kakadu one: the same 25 quality layers, 6 wavelet
+        /// levels ( 7 resolutions ), 1024 x 1024 tiles, RLCP order, 64 x 64 code blocks, the irreversible ( lossy ) wavelet </summary>
+        /// <remarks> opj_compress reads TIFF, PNG and BMP itself.  Anything else ( a JPEG, a GIF ), or a TIFF it can't read
+        /// ( CMYK, an unusual bit depth ), is first made into a plain 8-bit TIFF by ImageMagick in the temporary folder. </remarks>
+        private bool OpenJpeg_Create_JPEG2000(string Sourcefile, string Finalfile, long ParentLogId, string PackageName)
+        {
+            string extension = Path.GetExtension(Sourcefile).ToLowerInvariant();
+            bool readable = (extension == ".tif") || (extension == ".tiff") || (extension == ".png") || (extension == ".bmp");
+
+            string error = String.Empty;
+            if (readable)
+            {
+                if (OpenJpeg_Encode(Sourcefile, Finalfile, out error))
+                    return true;
+            }
+
+            // Through ImageMagick: the first page or frame, 8 bits a sample, uncompressed
+            string temp = Path.Combine(Path.GetTempPath(), "sobek-opj-" + Guid.NewGuid().ToString("N") + ".tif");
+            try
+            {
+                if (!ImageMagick_Run(image_magick_path, "\"" + Sourcefile + "\"[0] -depth 8 -compress none \"" + temp + "\"", temp))
+                {
+                    OnErrorEncountered("ERROR: ImageMagick couldn't prepare '" + Path.GetFileName(Sourcefile) + "' for OpenJPEG" + (error.Length > 0 ? " ( opj_compress: " + error.Trim() + " )" : String.Empty), ParentLogId, PackageName);
+                    return false;
+                }
+                if (OpenJpeg_Encode(temp, Finalfile, out string tempError))
+                    return true;
+
+                OnErrorEncountered("ERROR: opj_compress did not produce a JPEG2000 for '" + Path.GetFileName(Sourcefile) + "'" + (tempError.Length > 0 ? ": " + tempError.Trim() : String.Empty), ParentLogId, PackageName);
+                return false;
+            }
+            finally
+            {
+                try { if (File.Exists(temp)) File.Delete(temp); } catch { /* the temporary folder is cleared in time anyway */ }
+            }
+        }
+
+        /// <summary> Runs opj_compress on a file it can read; TRUE when a non-empty JPEG2000 came out </summary>
+        private static bool OpenJpeg_Encode(string Sourcefile, string Finalfile, out string Error)
+        {
+            // OpenJPEG takes compression ratios against the uncompressed image, so the same bits per pixel as Kakadu's
+            // layers are this image's bits per pixel divided by each rate, worst layer first
+            int bits = Image_Bits_Per_Pixel(Sourcefile);
+            var ratios = new List<string>();
+            for (int i = JPEG2000_LAYER_RATES.Length - 1; i >= 0; i--)
+                ratios.Add(Math.Max(1.0, bits / JPEG2000_LAYER_RATES[i]).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+
+            try { if (File.Exists(Finalfile)) File.Delete(Finalfile); } catch { /* replaced below anyway */ }
+
+            using (var encode = new Process
+            {
+                StartInfo = { WindowStyle = ProcessWindowStyle.Minimized, CreateNoWindow = true, ErrorDialog = false, RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false,
+                    FileName = OpenJpeg_Executable,
+                    Arguments = "-i \"" + Sourcefile + "\" -o \"" + Finalfile + "\" -r " + String.Join(",", ratios) + " -I -n 7 -t 1024,1024 -p RLCP -b 64,64" }
+            })
+            {
+                encode.Start();
+                // Both read to the end ( opj_compress writes its progress to stdout ), so neither pipe fills and blocks it
+                var output = encode.StandardOutput.ReadToEndAsync();
+                Error = encode.StandardError.ReadToEnd();
+                output.Wait();
+                encode.WaitForExit();
+            }
+
+            var finalFileInfo = new FileInfo(Finalfile);
+            return finalFileInfo.Exists && (finalFileInfo.Length > 0);
+        }
+
+        /// <summary> Runs ImageMagick with the arguments given; TRUE when the file it was to make is there </summary>
+        private static bool ImageMagick_Run(string Image_Magick_Path, string Arguments, string Expected_File)
+        {
+            try
+            {
+                using (var convert = new Process { StartInfo = { WindowStyle = ProcessWindowStyle.Minimized, CreateNoWindow = true, ErrorDialog = false, RedirectStandardError = true, UseShellExecute = false, FileName = Resolve_Executable(Image_Magick_Path, "convert"), Arguments = Arguments } })
+                {
+                    convert.Start();
+                    convert.StandardError.ReadToEnd();
+                    convert.WaitForExit();
+                }
+                return File.Exists(Expected_File) && (new FileInfo(Expected_File).Length > 0);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary> The bits per pixel of a TIFF ( its first image ) or PNG, from its header: every sample's bits added
+        /// together ( 24 for 8-bit colour, 8 for 8-bit grey, 48 for 16-bit colour ).  24 when it can't be read. </summary>
+        private static int Image_Bits_Per_Pixel(string File_Name)
+        {
+            const int DEFAULT = 24;
+            try
+            {
+                using FileStream stream = File.OpenRead(File_Name);
+                using var reader = new BinaryReader(stream);
+                byte[] start = reader.ReadBytes(8);
+                if (start.Length < 8)
+                    return DEFAULT;
+
+                // PNG: the IHDR chunk follows the signature; bit depth at 24, colour type at 25
+                if ((start[0] == 0x89) && (start[1] == (byte)'P') && (start[2] == (byte)'N') && (start[3] == (byte)'G'))
+                {
+                    stream.Position = 24;
+                    int depth = stream.ReadByte(), colourType = stream.ReadByte();
+                    int channels = colourType switch { 0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4, _ => 3 };
+                    return (depth > 0) ? depth * channels : DEFAULT;
+                }
+
+                // TIFF ( not BigTIFF ): II or MM, 42, then the first directory
+                bool little = (start[0] == (byte)'I') && (start[1] == (byte)'I');
+                bool big = (start[0] == (byte)'M') && (start[1] == (byte)'M');
+                if ((!little) && (!big))
+                    return DEFAULT;
+                ushort U16(byte[] b, int at) => little ? (ushort)(b[at] | (b[at + 1] << 8)) : (ushort)((b[at] << 8) | b[at + 1]);
+                uint U32(byte[] b, int at) => little ? (uint)(b[at] | (b[at + 1] << 8) | (b[at + 2] << 16) | (b[at + 3] << 24)) : (uint)((b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3]);
+                if (U16(start, 2) != 42)
+                    return DEFAULT;
+
+                stream.Position = U32(start, 4);
+                byte[] countBytes = reader.ReadBytes(2);
+                if (countBytes.Length < 2)
+                    return DEFAULT;
+                int entries = U16(countBytes, 0);
+                byte[] directory = reader.ReadBytes(entries * 12);
+
+                int samplesPerPixel = 1, bitsPerSample = 1;
+                for (int i = 0; i + 12 <= directory.Length; i += 12)
+                {
+                    int tag = U16(directory, i);
+                    // Both are SHORTs; with one value it sits in the entry itself ( BitsPerSample's later values are the
+                    // same in practice, so the first is enough )
+                    if (tag == 258)
+                    {
+                        uint count = U32(directory, i + 4);
+                        if (count <= 2)
+                            bitsPerSample = U16(directory, i + 8);
+                        else
+                        {
+                            long back = stream.Position;
+                            stream.Position = U32(directory, i + 8);
+                            byte[] first = reader.ReadBytes(2);
+                            stream.Position = back;
+                            if (first.Length == 2)
+                                bitsPerSample = U16(first, 0);
+                        }
+                    }
+                    else if (tag == 277)
+                        samplesPerPixel = U16(directory, i + 8);
+                }
+                int bits = samplesPerPixel * bitsPerSample;
+                return (bits > 0) && (bits <= 128) ? bits : DEFAULT;
+            }
+            catch
+            {
+                return DEFAULT;
+            }
         }
 
 

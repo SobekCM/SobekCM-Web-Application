@@ -945,17 +945,17 @@ namespace SobekCM.Library.HTML
         private void add_usage_definitions(TextWriter Output, Custom_Tracer Tracer)
         {
             // See if the FAQ is present for this collection
-            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "\\extra\\stats";
+            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "/extra/stats";
             string usage_definitions = String.Empty;
             if (Directory.Exists(directory))
             {
-                if (File.Exists(directory + "\\stats_usage_definitions.txt"))
+                if (File.Exists(directory + "/stats_usage_definitions.txt"))
                 {
                     Tracer.Add_Trace("Statistics_HtmlSubwriter.add_usage_definitions", "Loading usage definitions");
 
                     try
                     {
-                        var faq_reader = new StreamReader(directory + "\\stats_usage_definitions.txt");
+                        var faq_reader = new StreamReader(directory + "/stats_usage_definitions.txt");
                         usage_definitions = faq_reader.ReadToEnd();
                         faq_reader.Close();
                     }
@@ -2244,17 +2244,17 @@ namespace SobekCM.Library.HTML
             }
 
             // See if the FAQ is present for this collection
-            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "\\extra\\stats";
+            string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "/extra/stats";
             string overall_stats_header = String.Empty;
             if (Directory.Exists(directory))
             {
-                if (File.Exists(directory + "\\overall_stats_header.txt"))
+                if (File.Exists(directory + "/overall_stats_header.txt"))
                 {
                     Tracer.Add_Trace("Statistics_HtmlSubwriter.add_overall_usage", "Loading stats header html");
 
                     try
                     {
-                        var faq_reader = new StreamReader(directory + "\\overall_stats_header.txt");
+                        var faq_reader = new StreamReader(directory + "/overall_stats_header.txt");
                         overall_stats_header = faq_reader.ReadToEnd();
                         faq_reader.Close();
                     }

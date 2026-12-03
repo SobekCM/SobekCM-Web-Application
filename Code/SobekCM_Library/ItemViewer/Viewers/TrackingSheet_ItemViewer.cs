@@ -12,9 +12,7 @@ using SobekCM.Resource_Object;
 using SobekCM.Tools;
 using System;
 using System.Collections.Generic;
-using System.Drawing.Imaging;
 using System.IO;
-using Zen.Barcode;
 
 namespace SobekCM.Library.ItemViewer.Viewers
 {
@@ -123,7 +121,6 @@ namespace SobekCM.Library.ItemViewer.Viewers
     {
         private readonly SobekCM_Item track_item;
         private readonly int itemID;
-        private readonly string image_location;
         private readonly string aggregations;
         private readonly string oclc;
         private readonly string aleph;
@@ -205,13 +202,6 @@ namespace SobekCM.Library.ItemViewer.Viewers
                 publishers_list[i] = track_item.Bib_Info.Publishers[i].Name;
 
 
-            //Create the temporary location for saving the barcode images
-            image_location = UI_ApplicationCache_Gateway.Settings.Servers.Base_Temporary_Directory + "tsBarcodes\\" + itemID.ToString();
-
-
-            // Create the folder for the user in the temp directory
-            if (!Directory.Exists(image_location))
-                Directory.CreateDirectory(image_location);
         }
 
         /// <summary> CSS ID for the viewer viewport for this particular viewer </summary>
@@ -417,17 +407,17 @@ namespace SobekCM.Library.ItemViewer.Viewers
             Output.WriteLine("</table>");
             Output.WriteLine("<br/>");
 
-            //Get the barcode images for the events
-            string imageUrl1 = Get_BarcodeImageUrl_from_string(itemID, "1", track_item.BibID + track_item.VID + "1");
-            string imageUrl2 = Get_BarcodeImageUrl_from_string(itemID, "2", track_item.BibID + track_item.VID + "2");
-            string imageUrl3 = Get_BarcodeImageUrl_from_string(itemID, "3", track_item.BibID + track_item.VID + "3");
-            string imageUrl4 = Get_BarcodeImageUrl_from_string(itemID, "4", track_item.BibID + track_item.VID + "4");
+            //Get the barcodes for the events ( inline SVG )
+            string barcode1 = Code39_Barcode.Svg(Get_Barcode_String(itemID, "1"), 60, "barcode1");
+            string barcode2 = Code39_Barcode.Svg(Get_Barcode_String(itemID, "2"), 60, "barcode2");
+            string barcode3 = Code39_Barcode.Svg(Get_Barcode_String(itemID, "3"), 60, "barcode3");
+            string barcode4 = Code39_Barcode.Svg(Get_Barcode_String(itemID, "4"), 60, "barcode4");
 
             //Start the table for the barcodes
             Output.WriteLine("<table class=\"sbkTs_tblBarcodes\">");
             Output.WriteLine("  <tr>");
-            Output.WriteLine("     <td><img id=\"barcode1\" src=\"" + imageUrl1 + "\"/></td>");
-            Output.WriteLine("     <td><img id=\"barcode2\" src=\"" + imageUrl2 + "\"/></td>");
+            Output.WriteLine("     <td>" + barcode1 + "</td>");
+            Output.WriteLine("     <td>" + barcode2 + "</td>");
             Output.WriteLine("  </tr>");
             Output.WriteLine("  <tr>");
             Output.WriteLine("     <td><span class=\"sbkTs_barcode_label1\">" + Localization_Gateway.TrackingSheet.Start_Scanning_Label(language) + "</span></td>");
@@ -435,8 +425,8 @@ namespace SobekCM.Library.ItemViewer.Viewers
             Output.WriteLine("  </tr>");
 
             Output.WriteLine(" <tr>");
-            Output.WriteLine("     <td><img id=\"barcode3\" src=\"" + imageUrl3 + "\"/></td>");
-            Output.WriteLine("     <td><img id=\"barcode4\" src=\"" + imageUrl4 + "\"/></td>");
+            Output.WriteLine("     <td>" + barcode3 + "</td>");
+            Output.WriteLine("     <td>" + barcode4 + "</td>");
             Output.WriteLine(" </tr>");
 
             Output.WriteLine(" <tr>");
@@ -470,20 +460,14 @@ namespace SobekCM.Library.ItemViewer.Viewers
         }
 
 
-        /// <summary> Generates a barcode(with checksum) for a given string </summary>
+        /// <summary> The text of an event's barcode: the item id in base 26, the action, and a check letter </summary>
         /// <param name="ItemID"> ItemID for the material </param>
         /// <param name="Action"> Indicates the Imaging action represented by this barcode</param>
-        /// <param name="FilenameToSave"> Name of the output file to save </param>
-        /// <returns>The url of the generated barcode GIF image</returns>
-        public string Get_BarcodeImageUrl_from_string(int ItemID, string Action, string FilenameToSave)
+        /// <returns> The text to encode, i.e. BAAC1D </returns>
+        public string Get_Barcode_String(int ItemID, string Action)
         {
-            // Barcode generation depends on System.Drawing.Common, which requires Windows 6.1+
-            if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
-                return String.Empty;
-
             string convertedItemID = int_to_base26(ItemID);
             string inputString = (convertedItemID + Action).ToUpper();
-            if (inputString == null) throw new ArgumentNullException("InputString");
 
             //Calculate the checksum
             int actionNum;
@@ -491,21 +475,7 @@ namespace SobekCM.Library.ItemViewer.Viewers
             int checksumInt = (ItemID + actionNum) % 26;
             string checksum = int_to_base26(checksumInt).ToUpper();
 
-            string barcodeString = inputString + checksum;
-
-            string image_save_location = image_location + "\\" + FilenameToSave + ".gif";
-
-            //Generate the image
-            Code39BarcodeDraw barcode39 = BarcodeDrawFactory.Code39WithoutChecksum;
-            System.Drawing.Image barcode_image = barcode39.Draw(barcodeString, 60);
-
-            //Save the image
-            barcode_image.Save(@image_save_location, ImageFormat.Gif);
-
-            string url = CurrentRequest.Base_URL + "temp/" + "tsBarcodes/" + ItemID;
-
-            return url + "/" + FilenameToSave + ".gif";
-
+            return inputString + checksum;
         }
 
         /// <summary> Write any additional values within the HTML Head of the final served page </summary>

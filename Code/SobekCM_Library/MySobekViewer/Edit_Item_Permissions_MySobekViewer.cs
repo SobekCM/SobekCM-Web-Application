@@ -410,7 +410,7 @@ namespace SobekCM.Library.MySobekViewer
                     if ((submittor.UserId > 0) && (!String.IsNullOrEmpty(submittor.Email)))
                     {
                         // Get the default email context
-                        string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "\\extra\\emails";
+                        string directory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "/extra/emails";
                         string default_email_body = String.Empty;
                         if (Directory.Exists(directory))
                         {

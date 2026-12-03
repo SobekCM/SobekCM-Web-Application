@@ -988,7 +988,7 @@ namespace SobekCM.Engine_Library.Navigation
 
                                         // Set the source location
                                         Navigator.Info_Browse_Mode = possible_info_mode;
-                                        Navigator.Page_By_FileName = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + possible_info_mode.Replace("/", "\\") + "\\default.html";
+                                        Navigator.Page_By_FileName = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + possible_info_mode + "/default.html";
                                         Navigator.WebContentID = matchedNode.WebContentID;
                                         Navigator.Redirect = matchedNode.Redirect;
 
@@ -1222,13 +1222,13 @@ namespace SobekCM.Engine_Library.Navigation
                                     }
 
 
-                                    string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent";
+                                    string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent";
 
                                     // Set the source location
                                     Navigator.Missing = true;
                                     Navigator.Info_Browse_Mode = possible_info_mode;
                                     Navigator.WebContent_Type = WebContent_Type_Enum.Display;
-                                    Navigator.Page_By_FileName = base_source + "\\missing.html";
+                                    Navigator.Page_By_FileName = base_source + "/missing.html";
                                     Navigator.WebContentID = -1;
                                 }
                                 break;

@@ -10,6 +10,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
+using SobekCM.Tools;
 
 #endregion
 
@@ -222,23 +223,23 @@ namespace SobekCM_Resource_Database.Builder
                 string bib_mets_folder = METSDirectory;
                 foreach (char thisChar in BIBID)
                 {
-                    bib_mets_folder = bib_mets_folder + thisChar + "\\";
+                    bib_mets_folder = bib_mets_folder + thisChar + "/";
                 }
-                bib_mets_folder = bib_mets_folder + Volumeid.Replace("VID", "") + "\\";
+                bib_mets_folder = bib_mets_folder + Volumeid.Replace("VID", "") + "/";
 
                 // Check to see if a METS file exists there
                 if ((File.Exists(bib_mets_folder + BIBID + "_" + Volumeid.Replace("VID", "") + ".mets")) ||
                     (File.Exists(bib_mets_folder + BIBID + "_" + Volumeid.Replace("VID", "") + ".METS_Header.xml")) ||
-                    (File.Exists(METSDirectory + "\\" + BIBID + "_" + Volumeid.Replace("VID", "") + ".mets")) ||
-                    (File.Exists(METSDirectory + "\\" + BIBID + "_" + Volumeid.Replace("VID", "") + ".METS_Header.xml")))
+                    (File.Exists(METSDirectory + "/" + BIBID + "_" + Volumeid.Replace("VID", "") + ".mets")) ||
+                    (File.Exists(METSDirectory + "/" + BIBID + "_" + Volumeid.Replace("VID", "") + ".METS_Header.xml")))
                 {
                     try
                     {
                         // Get the correct name for this
-                        string network_name = METSDirectory + "\\" + BIBID + "_" + Volumeid.Replace("VID", "") + ".mets";
+                        string network_name = METSDirectory + "/" + BIBID + "_" + Volumeid.Replace("VID", "") + ".mets";
                         if (!File.Exists(network_name))
                         {
-                            network_name = METSDirectory + "\\" + BIBID + "_" + Volumeid.Replace("VID", "") + ".METS_Header.xml";
+                            network_name = METSDirectory + "/" + BIBID + "_" + Volumeid.Replace("VID", "") + ".METS_Header.xml";
                         }
                         if (!File.Exists(network_name))
                         {
@@ -316,8 +317,8 @@ namespace SobekCM_Resource_Database.Builder
                     // Save the pages which should NOT be processed
                     try
                     {
-                        var processingInst = new StreamWriter(DestinationDirectory + "\\processing.instr", false);
-                        string[] tiffFiles = Directory.GetFiles(DestinationDirectory, "*.tif");
+                        var processingInst = new StreamWriter(DestinationDirectory + "/processing.instr", false);
+                        string[] tiffFiles = SobekCM_File_Utilities.Find_Files(DestinationDirectory, "*.tif");
                         foreach (string tiff in tiffFiles)
                         {
                             processingInst.WriteLine("-" + (new FileInfo(tiff)).Name.Replace(".TIF", "").Replace(".tif", ""));
@@ -375,7 +376,7 @@ namespace SobekCM_Resource_Database.Builder
                     marc_folder = MARCDirectory;
                     foreach (char thisChar in thisRecord)
                     {
-                        marc_folder = marc_folder + thisChar + "\\";
+                        marc_folder = marc_folder + thisChar + "/";
                     }
 
                     // Does this folder exist?
@@ -394,10 +395,10 @@ namespace SobekCM_Resource_Database.Builder
                 string oclc = BIBPackage.Bib_Info.OCLC_Record;
                 if (oclc.Length > 0)
                 {
-                    marc_folder = MARCDirectory + "OCLC\\";
+                    marc_folder = MARCDirectory + "OCLC/";
                     foreach (char thisChar in oclc)
                     {
-                        marc_folder = marc_folder + thisChar + "\\";
+                        marc_folder = marc_folder + thisChar + "/";
                     }
 
                     // Does this folder exist?
@@ -417,7 +418,7 @@ namespace SobekCM_Resource_Database.Builder
                     // Try to pull OCLC first
                     if (oclc.Length > 0)
                     {
-                        if (read_marc_file(BIBPackage, oclc, MARCDirectory + "OCLC\\"))
+                        if (read_marc_file(BIBPackage, oclc, MARCDirectory + "OCLC/"))
                         {
                             BIBPackage.Bib_Info.Record.Record_Origin = "Imported from (OCLC)" + oclc;
                             return true;
@@ -449,7 +450,7 @@ namespace SobekCM_Resource_Database.Builder
                     // Try to pull OCLC next
                     if (oclc.Length > 0)
                     {
-                        if (read_marc_file(BIBPackage, oclc, MARCDirectory + "OCLC\\"))
+                        if (read_marc_file(BIBPackage, oclc, MARCDirectory + "OCLC/"))
                         {
                             BIBPackage.Bib_Info.Record.Record_Origin = "Imported from (OCLC)" + oclc;
                             return true;
@@ -477,7 +478,7 @@ namespace SobekCM_Resource_Database.Builder
             string folder = MARCDirectory;
             foreach (char thisChar in ThisRecord)
             {
-                folder = folder + thisChar + "\\";
+                folder = folder + thisChar + "/";
             }
 
             // Does this folder exist?
@@ -819,9 +820,9 @@ namespace SobekCM_Resource_Database.Builder
 
                         if ((PageImagesInSeperateFoldersCanBeSamePage) || (pageNode.Files[0].METS_LocType == SobekCM_File_Info_Type_Enum.URL))
                         {
-                            if (first_page_name.IndexOf("\\") > 0)
+                            if (first_page_name.IndexOfAny("\\/".ToCharArray()) > 0)
                             {
-                                string[] slash_splitter = first_page_name.Split("\\".ToCharArray());
+                                string[] slash_splitter = first_page_name.Split("\\/".ToCharArray());
                                 first_page_name = slash_splitter[slash_splitter.Length - 1];
                             }
                         }
@@ -851,9 +852,9 @@ namespace SobekCM_Resource_Database.Builder
                             string thisFileShort = newFileForMETS.File_Name_Sans_Extension;
                             if (PageImagesInSeperateFoldersCanBeSamePage)
                             {
-                                if (thisFileShort.IndexOf("\\") > 0)
+                                if (thisFileShort.IndexOfAny("\\/".ToCharArray()) > 0)
                                 {
-                                    string[] slash_splitter = thisFileShort.Split("\\".ToCharArray());
+                                    string[] slash_splitter = thisFileShort.Split("\\/".ToCharArray());
                                     thisFileShort = slash_splitter[slash_splitter.Length - 1];
                                 }
                             }
@@ -899,9 +900,9 @@ namespace SobekCM_Resource_Database.Builder
                         string thisFileShort = newFileForMETS.File_Name_Sans_Extension;
                         if (PageImagesInSeperateFoldersCanBeSamePage)
                         {
-                            if (thisFileShort.IndexOf("\\") > 0)
+                            if (thisFileShort.IndexOfAny("\\/".ToCharArray()) > 0)
                             {
-                                string[] slash_splitter = thisFileShort.Split("\\".ToCharArray());
+                                string[] slash_splitter = thisFileShort.Split("\\/".ToCharArray());
                                 thisFileShort = slash_splitter[slash_splitter.Length - 1];
                             }
                         }
@@ -995,7 +996,7 @@ namespace SobekCM_Resource_Database.Builder
             var files_in_this_dir = new List<string>();
             foreach (string thisFilter in FileFilters)
             {
-                string[] thisFilterFiles = Directory.GetFiles(SourceDirectory, thisFilter);
+                string[] thisFilterFiles = SobekCM_File_Utilities.Find_Files(SourceDirectory, thisFilter);
                 foreach (string thisFilterFile in thisFilterFiles)
                 {
                     if (!files_in_this_dir.Contains(thisFilterFile))
@@ -1028,7 +1029,7 @@ namespace SobekCM_Resource_Database.Builder
                     if (RelativeDirectory.Length == 0)
                         get_files_from_current_directory(FileList, FileFilters, thisSubDir, dir_name, true);
                     else
-                        get_files_from_current_directory(FileList, FileFilters, thisSubDir, RelativeDirectory + "\\" + dir_name, true);
+                        get_files_from_current_directory(FileList, FileFilters, thisSubDir, RelativeDirectory + "/" + dir_name, true);
                 }
             }
         }

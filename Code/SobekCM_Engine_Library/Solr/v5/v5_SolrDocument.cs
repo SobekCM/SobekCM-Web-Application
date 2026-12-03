@@ -59,7 +59,7 @@ namespace SobekCM.Engine_Library.Solr.v5
                     {
                         try
                         {
-                            var reader = new StreamReader(FileLocation + "\\" + textFile);
+                            var reader = new StreamReader(FileLocation + "/" + textFile);
                             builder.Append(reader.ReadToEnd() + " ");
                             reader.Close();
                         }

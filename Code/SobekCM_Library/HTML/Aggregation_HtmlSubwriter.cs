@@ -263,7 +263,7 @@ namespace SobekCM.Library.HTML
 
             if ((form != null) && (RequestSpecificValues.Current_Mode.Aggregation_Type == Aggregation_Type_Enum.Home_Edit) && (!String.IsNullOrEmpty(form["sbkAghsw_HomeTextEdit"].TrimFirst())))
             {
-                string aggregation_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + hierarchyObject.Code + "\\";
+                string aggregation_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + hierarchyObject.Code + "/";
                 if (!Directory.Exists(aggregation_folder))
                     Directory.CreateDirectory(aggregation_folder);
 
@@ -284,8 +284,8 @@ namespace SobekCM.Library.HTML
 
                     if (!hasDedicatedFile)
                     {
-                        string new_relative_source = "html\\home\\text_" + current_language.ToLower() + ".html";
-                        file = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + completeAggr.ObjDirectory.Replace("/", "\\") + new_relative_source;
+                        string new_relative_source = "html/home/text_" + current_language.ToLower() + ".html";
+                        file = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + completeAggr.ObjDirectory + new_relative_source;
 
                         string new_file_directory = Path.GetDirectoryName(file);
                         if ((!String.IsNullOrEmpty(new_file_directory)) && (!Directory.Exists(new_file_directory)))
@@ -412,7 +412,7 @@ namespace SobekCM.Library.HTML
                             if (Directory.Exists(aggregation_tile_directory))
                             {
                                 RequestSpecificValues.Tracer.Add_Trace("Aggregation_HtmlSubwriter.Constructor", "Not a hierarchyObject.Custom_Home_Page and aggregation_title_directory=[" + aggregation_tile_directory + "].");
-                                string[] jpeg_tiles = Directory.GetFiles(aggregation_tile_directory, "*.jpg");
+                                string[] jpeg_tiles = SobekCM_File_Utilities.Find_Files(aggregation_tile_directory, "*.jpg");
                                 if (jpeg_tiles.Length > 0)
                                 {
                                     collectionViewer = new Tiles_Home_AggregationViewer(RequestSpecificValues, viewBag, Context);
@@ -659,7 +659,7 @@ namespace SobekCM.Library.HTML
                 if (!ifEditNoCkEditor)
                 {
                     // Determine the aggregation upload directory
-                    string aggregation_upload_dir = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + hierarchyObject.Code + "\\uploads";
+                    string aggregation_upload_dir = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + hierarchyObject.Code + "/uploads";
                     string aggregation_upload_url = UI_ApplicationCache_Gateway.Settings.Servers.System_Base_URL + "design/aggregations/" + hierarchyObject.Code + "/uploads/";
 
                     // TEMPORARY: evaluating a migration off CKEditor 4 - CKEditor 5 is now the only
@@ -683,7 +683,7 @@ namespace SobekCM.Library.HTML
                 if (!ifEditNoCkEditor)
                 {
                     // Determine the aggregation upload directory
-                    string aggregation_upload_dir = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + hierarchyObject.Code + "\\uploads";
+                    string aggregation_upload_dir = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + hierarchyObject.Code + "/uploads";
                     string aggregation_upload_url = UI_ApplicationCache_Gateway.Settings.Servers.System_Base_URL + "design/aggregations/" + hierarchyObject.Code + "/uploads/";
 
                     // Create the CKEditor5 object
@@ -1950,7 +1950,7 @@ namespace SobekCM.Library.HTML
             if ((String.IsNullOrEmpty(Html)) || (Html.IndexOf("<%INCLUDE", StringComparison.OrdinalIgnoreCase) < 0))
                 return Html;
 
-            string aggregation_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations\\" + AggregationCode + "\\";
+            string aggregation_folder = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "aggregations/" + AggregationCode + "/";
 
             int include_index = Html.IndexOf("<%INCLUDE", StringComparison.OrdinalIgnoreCase);
             while ((include_index >= 0) && (Html.IndexOf("%>", include_index, StringComparison.Ordinal) > 0))

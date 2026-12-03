@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using SobekCM.Tools;
 
 namespace SobekCM.Library.TEI
 {
@@ -32,7 +33,7 @@ namespace SobekCM.Library.TEI
             if (Directory.Exists(xslt_directory))
             {
                 // Collect all the XSLT files
-                string[] xslt_files = Directory.GetFiles(xslt_directory, "*.xslt");
+                string[] xslt_files = SobekCM_File_Utilities.Find_Files(xslt_directory, "*.xslt");
 
                 // Sort the XSLT filenames (without extensions)
                 foreach (string thisFile in xslt_files)
@@ -42,7 +43,7 @@ namespace SobekCM.Library.TEI
                 }
 
                 // Collect all the XSL files
-                string[] xsl_files = Directory.GetFiles(xslt_directory, "*.xsl");
+                string[] xsl_files = SobekCM_File_Utilities.Find_Files(xslt_directory, "*.xsl");
 
                 // Sort the XSL filenames (without extensions)
                 foreach (string thisFile in xsl_files)
@@ -61,7 +62,7 @@ namespace SobekCM.Library.TEI
             if (Directory.Exists(css_directory))
             {
                 // Collect all the CSS files
-                string[] css_files = Directory.GetFiles(css_directory, "*.css");
+                string[] css_files = SobekCM_File_Utilities.Find_Files(css_directory, "*.css");
 
                 // Sort the CSS filenames (without extensions)
                 foreach (string thisFile in css_files)
@@ -80,7 +81,7 @@ namespace SobekCM.Library.TEI
             if (Directory.Exists(mapping_directory))
             {
                 // Collect all the mapping files
-                string[] mapping_files = Directory.GetFiles(mapping_directory, "*.xml");
+                string[] mapping_files = SobekCM_File_Utilities.Find_Files(mapping_directory, "*.xml");
 
                 // Sort the mapping filenames (without extensions)
                 foreach (string thisFile in mapping_files)

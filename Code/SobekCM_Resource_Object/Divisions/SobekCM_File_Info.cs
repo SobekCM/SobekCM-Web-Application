@@ -1,8 +1,8 @@
 #region Using directives
 
 using System;
-using System.Drawing;
 using System.IO;
+using SobekCM.Tools;
 
 #endregion
 
@@ -1193,7 +1193,7 @@ namespace SobekCM.Resource_Object.Divisions
 
         #region Code to compute the technical specifications for this file
 
-        /// <summary> Determine the width and height of a JPEG file by reading the file into a temporary <see cref="System.Drawing.Bitmap" /> object.  </summary>
+        /// <summary> Determine the width and height of a JPEG file from its header ( see <see cref="Image_Size"/> ) </summary>
         /// <param name="File_Location"> Current location for this file </param>
         /// <returns>TRUE if successful, otherwise FALSE </returns>
         /// <remarks> After this method is run, the width and height should now be available by calling the 
@@ -1201,27 +1201,17 @@ namespace SobekCM.Resource_Object.Divisions
         public bool Compute_Jpeg_Attributes(string File_Location)
         {
             // Does this file exist?
-            if ((filetype == SobekCM_File_Info_Type_Enum.SYSTEM) && (File.Exists(File_Location + "/" + System_Name)) && (OperatingSystem.IsWindowsVersionAtLeast(6, 1)))
+            if ((filetype == SobekCM_File_Info_Type_Enum.SYSTEM) && (Image_Size.Read(Path.Combine(File_Location, System_Name), out int width, out int height)))
             {
-                try
-                {
-                    // Get the height and width of this JPEG file
-                    Bitmap image = (Bitmap)Image.FromFile(File_Location + "/" + System_Name);
-                    Width = (ushort)image.Width;
-                    Height = (ushort)image.Height;
-                    image.Dispose();
-                    return true;
-                }
-                catch
-                {
-                    return false;
-                }
+                Width = (ushort)Math.Min(width, ushort.MaxValue);
+                Height = (ushort)Math.Min(height, ushort.MaxValue);
+                return true;
             }
 
             return false;
         }
 
-        /// <summary> Determine the width and height of a JPEG2000 file by reading the file into a temporary <see cref="System.Drawing.Bitmap" /> object.  </summary>
+        /// <summary> Determine the width and height of a JPEG2000 file from its header </summary>
         /// <param name="File_Location"> Current location for this file </param>
         /// <returns>TRUE if successful, otherwise FALSE </returns>
         /// <remarks> After this method is run, the width and height should now be available by calling the 

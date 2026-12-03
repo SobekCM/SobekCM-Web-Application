@@ -59,10 +59,10 @@ namespace SobekCM.Endpoints
 
             var filePathBuilder = new StringBuilder(
                 UI_ApplicationCache_Gateway.Settings.Servers.Image_Server_Network +
-                bibID[..2] + "\\" + bibID[2..4] + "\\" + bibID[4..6] + "\\" + bibID[6..8] + "\\" + bibID[8..] +
-                "\\" + vid + "\\" + urlList[4]);
+                bibID[..2] + "/" + bibID[2..4] + "/" + bibID[4..6] + "/" + bibID[6..8] + "/" + bibID[8..] +
+                "/" + vid + "/" + urlList[4]);
             for (int i = 5; i < urlList.Count; i++)
-                filePathBuilder.Append("\\" + urlList[i]);
+                filePathBuilder.Append("/" + urlList[i]);
 
             string filePath = filePathBuilder.ToString();
             string extension = Path.GetExtension(filePath)?.ToLower();

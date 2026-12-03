@@ -756,28 +756,28 @@ namespace SobekCM.Engine_Library.Endpoints
             }
 
             // Get the location for this HTML file to be saved
-            var dirBuilder = new StringBuilder(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + content.Level1);
+            var dirBuilder = new StringBuilder(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + content.Level1);
             if (!String.IsNullOrEmpty(content.Level2))
             {
-                dirBuilder.Append("\\" + content.Level2);
+                dirBuilder.Append("/" + content.Level2);
                 if (!String.IsNullOrEmpty(content.Level3))
                 {
-                    dirBuilder.Append("\\" + content.Level3);
+                    dirBuilder.Append("/" + content.Level3);
                     if (!String.IsNullOrEmpty(content.Level4))
                     {
-                        dirBuilder.Append("\\" + content.Level4);
+                        dirBuilder.Append("/" + content.Level4);
                         if (!String.IsNullOrEmpty(content.Level5))
                         {
-                            dirBuilder.Append("\\" + content.Level5);
+                            dirBuilder.Append("/" + content.Level5);
                             if (!String.IsNullOrEmpty(content.Level6))
                             {
-                                dirBuilder.Append("\\" + content.Level6);
+                                dirBuilder.Append("/" + content.Level6);
                                 if (!String.IsNullOrEmpty(content.Level7))
                                 {
-                                    dirBuilder.Append("\\" + content.Level7);
+                                    dirBuilder.Append("/" + content.Level7);
                                     if (!String.IsNullOrEmpty(content.Level8))
                                     {
-                                        dirBuilder.Append("\\" + content.Level8);
+                                        dirBuilder.Append("/" + content.Level8);
                                     }
                                 }
                             }
@@ -1086,28 +1086,28 @@ namespace SobekCM.Engine_Library.Endpoints
 
 
             // Get the location for this HTML file to be saved
-            var dirBuilder = new StringBuilder(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + content.Level1);
+            var dirBuilder = new StringBuilder(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + content.Level1);
             if (!String.IsNullOrEmpty(content.Level2))
             {
-                dirBuilder.Append("\\" + content.Level2);
+                dirBuilder.Append("/" + content.Level2);
                 if (!String.IsNullOrEmpty(content.Level3))
                 {
-                    dirBuilder.Append("\\" + content.Level3);
+                    dirBuilder.Append("/" + content.Level3);
                     if (!String.IsNullOrEmpty(content.Level4))
                     {
-                        dirBuilder.Append("\\" + content.Level4);
+                        dirBuilder.Append("/" + content.Level4);
                         if (!String.IsNullOrEmpty(content.Level5))
                         {
-                            dirBuilder.Append("\\" + content.Level5);
+                            dirBuilder.Append("/" + content.Level5);
                             if (!String.IsNullOrEmpty(content.Level6))
                             {
-                                dirBuilder.Append("\\" + content.Level6);
+                                dirBuilder.Append("/" + content.Level6);
                                 if (!String.IsNullOrEmpty(content.Level7))
                                 {
-                                    dirBuilder.Append("\\" + content.Level7);
+                                    dirBuilder.Append("/" + content.Level7);
                                     if (!String.IsNullOrEmpty(content.Level8))
                                     {
-                                        dirBuilder.Append("\\" + content.Level8);
+                                        dirBuilder.Append("/" + content.Level8);
                                     }
                                 }
                             }
@@ -1665,14 +1665,14 @@ namespace SobekCM.Engine_Library.Endpoints
             var serverFiles = new List<UploadedFileFolderInfo>();
 
             // Build the folder which will include the uploads
-            var designFolderBldr = new StringBuilder("webcontent\\" + UrlSegments[0]);
-            if (UrlSegments.Count > 1) designFolderBldr.Append("\\" + UrlSegments[1]);
-            if (UrlSegments.Count > 2) designFolderBldr.Append("\\" + UrlSegments[2]);
-            if (UrlSegments.Count > 3) designFolderBldr.Append("\\" + UrlSegments[3]);
-            if (UrlSegments.Count > 4) designFolderBldr.Append("\\" + UrlSegments[4]);
-            if (UrlSegments.Count > 5) designFolderBldr.Append("\\" + UrlSegments[5]);
-            if (UrlSegments.Count > 6) designFolderBldr.Append("\\" + UrlSegments[6]);
-            if (UrlSegments.Count > 7) designFolderBldr.Append("\\" + UrlSegments[7]);
+            var designFolderBldr = new StringBuilder("webcontent/" + UrlSegments[0]);
+            if (UrlSegments.Count > 1) designFolderBldr.Append("/" + UrlSegments[1]);
+            if (UrlSegments.Count > 2) designFolderBldr.Append("/" + UrlSegments[2]);
+            if (UrlSegments.Count > 3) designFolderBldr.Append("/" + UrlSegments[3]);
+            if (UrlSegments.Count > 4) designFolderBldr.Append("/" + UrlSegments[4]);
+            if (UrlSegments.Count > 5) designFolderBldr.Append("/" + UrlSegments[5]);
+            if (UrlSegments.Count > 6) designFolderBldr.Append("/" + UrlSegments[6]);
+            if (UrlSegments.Count > 7) designFolderBldr.Append("/" + UrlSegments[7]);
 
             // Check that folder
             string design_folder = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + designFolderBldr;
@@ -4907,7 +4907,7 @@ namespace SobekCM.Engine_Library.Endpoints
                     // Get the sitemaps files from the directory
                     if (Directory.Exists(sitemap_directory))
                     {
-                        string[] sitemapFiles = Directory.GetFiles(sitemap_directory, "*.sitemap");
+                        string[] sitemapFiles = SobekCM_File_Utilities.Find_Files(sitemap_directory, "*.sitemap");
                         foreach (string thisSitemap in sitemapFiles)
                         {
                             returnValue.Add(Path.GetFileName(thisSitemap).Replace(".sitemap", ""));
@@ -4999,7 +4999,7 @@ namespace SobekCM.Engine_Library.Endpoints
                 try
                 {
                     // Get the javascript files from the directory
-                    string[] sitemapFiles = Directory.GetFiles(javascript_directory, "*.js");
+                    string[] sitemapFiles = SobekCM_File_Utilities.Find_Files(javascript_directory, "*.js");
                     returnValue = new List<string>();
                     foreach (string thisSitemap in sitemapFiles)
                     {
@@ -5091,7 +5091,7 @@ namespace SobekCM.Engine_Library.Endpoints
                 try
                 {
                     // Get the stylesheet files from the directory
-                    string[] sitemapFiles = Directory.GetFiles(stylesheet_directory, "*.js");
+                    string[] sitemapFiles = SobekCM_File_Utilities.Find_Files(stylesheet_directory, "*.js");
                     returnValue = new List<string>();
                     foreach (string thisSitemap in sitemapFiles)
                     {
@@ -5196,14 +5196,14 @@ namespace SobekCM.Engine_Library.Endpoints
 
             string possible_info_mode = possibleInfoModeBuilder.ToString().Replace("'", "").Replace("\"", "");
             string filename = possible_info_mode;
-            string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent";
+            string base_source = Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent";
             string source = base_source;
             string found_source = null;
 
             if ((possible_info_mode.IndexOf("\\") > 0) || (possible_info_mode.IndexOf("/") > 0))
             {
-                source = source + "\\" + possible_info_mode.Replace("/", "\\");
-                string[] split = source.Split("\\".ToCharArray());
+                source = source + "/" + possible_info_mode;
+                string[] split = source.Split("\\/".ToCharArray());
                 filename = split[split.Length - 1];
                 source = source.Substring(0, source.Length - filename.Length);
             }
@@ -5215,7 +5215,7 @@ namespace SobekCM.Engine_Library.Endpoints
             if (Directory.Exists(source))
             {
                 // This may point to the default html in the parent directory
-                if ((Directory.Exists(source + "\\" + filename)) && (File.Exists(source + "\\" + filename + "\\default.html")))
+                if ((Directory.Exists(source + "/" + filename)) && (File.Exists(source + "/" + filename + "/default.html")))
                 {
                     found_source = Path.Combine(source, filename, "default.html");
                     Tracer.Add_Trace("WebContentServices.get_html_content", "Found source file: " + found_source);
@@ -5322,7 +5322,7 @@ namespace SobekCM.Engine_Library.Endpoints
 
                 // Remove the include and either place in the text from the indicated file, 
                 // or just remove
-                if ((filename_to_include.Length > 0) && (File.Exists(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + filename_to_include)))
+                if ((filename_to_include.Length > 0) && (File.Exists(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + filename_to_include)))
                 {
                     // Define the value for the include text
                     string include_text;
@@ -5338,7 +5338,7 @@ namespace SobekCM.Engine_Library.Endpoints
                         try
                         {
                             // Pull from the file
-                            var reader = new StreamReader(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design\\webcontent\\" + filename_to_include);
+                            var reader = new StreamReader(Engine_ApplicationCache_Gateway.Settings.Servers.Base_Directory + "design/webcontent/" + filename_to_include);
                             include_text = reader.ReadToEnd();
                             reader.Close();
 

@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using SobekCM.Tools;
 
 #endregion
 
@@ -645,8 +646,8 @@ namespace SobekCM.Resource_Object
             var validator = new METS_Validator_Object(false);
 
             // Get the METS file
-            string[] files_xml = Directory.GetFiles(thisPackage.Source_Directory, "*.METS_Header.xml");
-            string[] files = Directory.GetFiles(thisPackage.Source_Directory, "*.mets");
+            string[] files_xml = SobekCM_File_Utilities.Find_Files(thisPackage.Source_Directory, "*.METS_Header.xml");
+            string[] files = SobekCM_File_Utilities.Find_Files(thisPackage.Source_Directory, "*.mets");
 
             // Check if there is one
             if ((files.Length <= 0) && (files_xml.Length <= 0))
@@ -665,8 +666,8 @@ namespace SobekCM.Resource_Object
             var validator = new METS_Validator_Object(false);
 
             // Get the METS file
-            string[] files_xml = Directory.GetFiles(Source_Directory, "*.METS_Header.xml");
-            string[] files = Directory.GetFiles(Source_Directory, "*.mets");
+            string[] files_xml = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.METS_Header.xml");
+            string[] files = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.mets");
 
             // Check if there is one
             if ((files.Length > 0) || (files_xml.Length > 0))
@@ -925,7 +926,7 @@ namespace SobekCM.Resource_Object
                 }
 
                 // Now, step through each text file in the METS package directory
-                string[] textFilesInDir = Directory.GetFiles(Source_Directory, "*.txt");
+                string[] textFilesInDir = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.txt");
                 string shortName;
                 foreach (string thisTextFile in textFilesInDir)
                 {
@@ -945,7 +946,7 @@ namespace SobekCM.Resource_Object
                 }
 
                 // Now, step through each PRO file in the METS package directory
-                string[] proFilesInDir = Directory.GetFiles(Source_Directory, "*.pro");
+                string[] proFilesInDir = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.pro");
                 foreach (string thisProFile in proFilesInDir)
                 {
                     // Get the name
@@ -965,7 +966,7 @@ namespace SobekCM.Resource_Object
 
                 // Now, step through each jpeg file in the METS package directory
                 bool allHaveThumbs = true;
-                textFilesInDir = Directory.GetFiles(Source_Directory, "*.jpg");
+                textFilesInDir = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.jpg");
                 foreach (string thisTextFile in textFilesInDir)
                 {
                     if ((thisTextFile.ToUpper().IndexOf("QC.JPG") < 0) && (thisTextFile.ToUpper().IndexOf("QC2.JPG") < 0) && (thisTextFile.ToUpper().IndexOf("THM.JPG") < 0))
@@ -994,7 +995,7 @@ namespace SobekCM.Resource_Object
 
                 // Now, step through each jpeg2000 file in the METS package directory
                 allHaveThumbs = true;
-                textFilesInDir = Directory.GetFiles(Source_Directory, "*.jp2");
+                textFilesInDir = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.jp2");
                 foreach (string thisTextFile in textFilesInDir)
                 {
                     // Get the name
@@ -1040,7 +1041,7 @@ namespace SobekCM.Resource_Object
                 //}
 
                 // Save the old METS
-                string[] metsFiles = Directory.GetFiles(Source_Directory, "*.mets*");
+                string[] metsFiles = SobekCM_File_Utilities.Find_Files(Source_Directory, "*.mets*");
                 if (metsFiles.Length == 1)
                 {
                     try

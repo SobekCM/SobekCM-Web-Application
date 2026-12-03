@@ -95,7 +95,7 @@ namespace SobekCM.Library.AdminViewer
                 }
 
                 // Get the web content directory and ensure it exists
-                webContentDirectory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "webcontent\\" + webContent.UrlSegments.Replace("/", "\\");
+                webContentDirectory = UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location + "webcontent/" + webContent.UrlSegments;
                 if (!Directory.Exists(webContentDirectory))
                     Directory.CreateDirectory(webContentDirectory);
 

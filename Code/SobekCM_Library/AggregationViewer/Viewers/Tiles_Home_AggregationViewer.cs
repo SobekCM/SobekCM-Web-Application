@@ -38,7 +38,7 @@ namespace SobekCM.Library.AggregationViewer.Viewers
         {
             // Get the list of tiles
             string aggregation_tile_directory = Path.Combine(UI_ApplicationCache_Gateway.Settings.Servers.Base_Design_Location, ViewBag.Hierarchy_Object.ObjDirectory, "images", "tiles");
-            string[] jpeg_tiles = Directory.GetFiles(aggregation_tile_directory, "*.jpg");
+            string[] jpeg_tiles = SobekCM_File_Utilities.Find_Files(aggregation_tile_directory, "*.jpg");
 
             // Compute the URL for these images
             string aggregation_tile_uri = RequestSpecificValues.Current_Mode.Base_URL + "design/aggregations/" + ViewBag.Hierarchy_Object.Code + "/images/tiles/";
